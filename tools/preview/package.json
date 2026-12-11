@@ -1,0 +1,8 @@
+{
+  "name": "hanbit-city-preview",
+  "private": true,
+  "description": "Offline three.js preview renderer for the Hanbit City map",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

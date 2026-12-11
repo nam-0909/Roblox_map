@@ -1,0 +1,21 @@
+{
+  "overview": {"pos": [-1650, 1150, 1950], "target": [80, 0, -60], "fov": 48, "fogNear": 3500, "fogFar": 9000},
+  "top": {"ortho": [-1300, 1300, -1150, 1320], "w": 1500, "h": 1420},
+  "palace": {"pos": [0, 170, -300], "target": [0, 10, -720], "fov": 55, "shadows": true, "shadowRadius": 500},
+  "gwanghwamun": {"pos": [70, 38, -395], "target": [0, 22, -485], "fov": 55, "shadows": true, "shadowRadius": 200},
+  "downtown": {"pos": [-300, 220, 260], "target": [0, 20, -200], "fov": 55, "shadows": true, "shadowRadius": 600},
+  "namsan": {"pos": [430, 260, 160], "target": [700, 210, -110], "fov": 50, "shadows": true, "shadowRadius": 400},
+  "lotte": {"pos": [315, 200, 700], "target": [698, 330, 770], "fov": 72, "shadows": true, "shadowRadius": 600},
+  "yeouido": {"pos": [-560, 90, 110], "target": [-775, 110, 260], "fov": 55, "shadows": true, "shadowRadius": 400},
+  "gwangan": {"pos": [940, 95, 90], "target": [1078, 40, 280], "fov": 55, "shadows": true, "shadowRadius": 400},
+  "gyeongju": {"pos": [-700, 230, 650], "target": [-960, 0, 900], "fov": 55, "shadows": true, "shadowRadius": 600},
+  "bulguksa": {"pos": [-1010, 70, 905], "target": [-1010, 22, 1080], "fov": 55, "shadows": true, "shadowRadius": 300},
+  "cheomseongdae": {"pos": [-1118, 26, 604], "target": [-1090, 14, 560], "fov": 55, "shadows": true, "shadowRadius": 120},
+  "hwaseong": {"pos": [-1140, 70, 150], "target": [-1240, 15, 250], "fov": 55, "shadows": true, "shadowRadius": 300},
+  "south": {"pos": [-200, 260, 380], "target": [150, 20, 800], "fov": 55, "shadows": true, "shadowRadius": 700},
+  "busan": {"pos": [1380, 230, 520], "target": [960, 20, 930], "fov": 55, "shadows": true, "shadowRadius": 600},
+  "bukchon": {"pos": [500, 160, -330], "target": [700, 10, -700], "fov": 55, "shadows": true, "shadowRadius": 500},
+  "seochon": {"pos": [-500, 160, -330], "target": [-800, 10, -700], "fov": 55, "shadows": true, "shadowRadius": 500},
+  "street": {"pos": [487, 6, -470], "target": [487, 9, -760], "fov": 65, "shadows": true, "shadowRadius": 200},
+  "market": {"pos": [-120, 70, 470], "target": [-210, 5, 540], "fov": 60, "shadows": true, "shadowRadius": 250}
+}

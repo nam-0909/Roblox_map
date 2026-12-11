@@ -1,0 +1,235 @@
+--[[
+	Credits: 한빛시에 재현한 실제 명소 목록과 출처
+	- 게임 안 갈색 관광 안내판(InfoBoard)과 CREDITS.md 가 모두 이 표에서 만들어진다.
+	- 외부 3D 모델·텍스처·지도 데이터는 쓰지 않았다. 모든 형태는 공개 자료(사진·설명)를
+	  참고해 Roblox 기본 파트로 새로 만든 것이다.
+	- modern = true 인 항목은 저작권/상표가 살아 있을 수 있는 현대 건축물이다.
+]]
+
+local WIKI = "https://ko.wikipedia.org/wiki/"
+local HERITAGE = { "국가유산포털 (국가유산청)", "https://www.heritage.go.kr" }
+
+local function wiki(title)
+	-- 위키백과 주소는 공백 대신 밑줄을 쓴다 (마크다운 링크가 깨지지 않게)
+	return { "위키백과 '" .. title .. "'", WIKI .. string.gsub(title, " ", "_") }
+end
+
+local Credits = {
+	{
+		id = "sungnyemun",
+		name = "숭례문",
+		hanja = "崇禮門",
+		en = "Sungnyemun Gate",
+		designation = "국보",
+		location = "서울특별시 중구 세종대로 40",
+		built = "1398년 완공 · 2008년 화재 후 2013년 복구",
+		note = "한양도성 남대문. 정면 5칸·측면 2칸 중층 우진각지붕, 현판은 세로",
+		sources = { wiki("숭례문"), HERITAGE },
+	},
+	{
+		id = "heunginjimun",
+		name = "흥인지문",
+		hanja = "興仁之門",
+		en = "Heunginjimun Gate",
+		designation = "보물",
+		location = "서울특별시 종로구 종로 288",
+		built = "1398년 건립 · 1869년 다시 지음",
+		note = "한양도성 동대문. 바깥쪽에 반원형 옹성을 둘렀다",
+		sources = { wiki("흥인지문"), HERITAGE },
+	},
+	{
+		id = "gwanghwamun",
+		name = "광화문",
+		hanja = "光化門",
+		en = "Gwanghwamun Gate (Gyeongbokgung)",
+		designation = "사적 경복궁",
+		location = "서울특별시 종로구 사직로 161 (경복궁)",
+		built = "1395년 창건 · 1867년 중건 · 2010년 복원 · 2023년 월대 복원",
+		note = "경복궁의 정문. 석축에 홍예문 3개, 중층 우진각지붕 문루",
+		sources = { wiki("광화문"), wiki("경복궁"), HERITAGE },
+	},
+	{
+		id = "geunjeongjeon",
+		name = "근정전",
+		hanja = "勤政殿",
+		en = "Geunjeongjeon Hall (Gyeongbokgung)",
+		designation = "국보",
+		location = "서울특별시 종로구 사직로 161 (경복궁)",
+		built = "1395년 창건 · 1867년 중건",
+		note = "경복궁의 정전. 이중 월대 위 중층 팔작지붕, 앞마당에 품계석",
+		sources = { wiki("경복궁 근정전"), HERITAGE },
+	},
+	{
+		id = "gyeonghoeru",
+		name = "경회루",
+		hanja = "慶會樓",
+		en = "Gyeonghoeru Pavilion (Gyeongbokgung)",
+		designation = "국보",
+		location = "서울특별시 종로구 사직로 161 (경복궁)",
+		built = "1412년 크게 지음 · 1867년 중건",
+		note = "연못 위 누각. 정면 7칸·측면 5칸, 돌기둥 48개",
+		sources = { wiki("경복궁 경회루"), HERITAGE },
+	},
+	{
+		id = "hanyangdoseong",
+		name = "한양도성",
+		hanja = "漢陽都城",
+		en = "Seoul City Wall",
+		designation = "사적",
+		location = "서울특별시 종로구·중구 일대 (북악산·남산 등)",
+		built = "1396년 축조",
+		note = "조선 수도를 둘러싼 성곽, 둘레 약 18.6km",
+		sources = { wiki("한양도성"), HERITAGE },
+	},
+	{
+		id = "dongnimmun",
+		name = "독립문",
+		hanja = "獨立門",
+		en = "Dongnimmun (Independence Gate)",
+		designation = "사적",
+		location = "서울특별시 서대문구 통일로 247 (서대문독립공원)",
+		built = "1897년 완공",
+		note = "독립협회가 영은문 터 앞에 세운 화강암 문. 앞에 영은문 주초 2개",
+		sources = { wiki("독립문"), HERITAGE },
+	},
+	{
+		id = "hwaseong",
+		name = "수원 화성",
+		hanja = "水原 華城",
+		en = "Hwaseong Fortress",
+		designation = "사적 · 유네스코 세계유산(1997)",
+		location = "경기도 수원시 팔달구·장안구 일대",
+		built = "1796년 완공 (정조)",
+		note = "서쪽 성벽·팔달문형 성문·화홍문(7칸 홍예 수문)·방화수류정을 재현",
+		sources = { wiki("수원 화성"), wiki("화홍문"), wiki("방화수류정"), HERITAGE },
+	},
+	{
+		id = "cheonggyecheon",
+		name = "청계천",
+		en = "Cheonggyecheon Stream",
+		location = "서울특별시 종로구·중구",
+		built = "2005년 복원",
+		note = "도심을 가로지르는 복원 하천과 징검다리",
+		sources = { wiki("청계천") },
+	},
+	{
+		id = "bukchon",
+		name = "북촌 한옥마을",
+		en = "Bukchon Hanok Village",
+		location = "서울특별시 종로구 가회동·계동 일대",
+		built = "현존 한옥 대부분 1920~30년대 도시형 한옥",
+		note = "골목을 따라 늘어선 기와집, 장독대, 담장",
+		sources = { wiki("북촌 한옥마을") },
+	},
+	{
+		id = "namsantower",
+		name = "남산서울타워",
+		en = "N Seoul Tower (Namsan Seoul Tower)",
+		location = "서울특별시 용산구 남산공원길 105",
+		built = "1971년 완공 · 1980년 일반 공개",
+		note = "남산 정상의 전파탑, 높이 236.7m (게임에서는 축소)",
+		sources = { wiki("남산서울타워") },
+		modern = true,
+	},
+	{
+		id = "lotteworldtower",
+		name = "롯데월드타워",
+		en = "Lotte World Tower",
+		location = "서울특별시 송파구 올림픽로 300",
+		built = "2017년 개장 · 설계 KPF(Kohn Pedersen Fox)",
+		note = "높이 555m·123층 초고층 (게임에서는 축소), 옆에 석촌호수",
+		sources = { wiki("롯데월드타워"), wiki("석촌호수") },
+		modern = true,
+	},
+	{
+		id = "building63",
+		name = "63빌딩 (63스퀘어)",
+		en = "63 Building (63 Square)",
+		location = "서울특별시 영등포구 63로 50 (여의도)",
+		built = "1985년 준공",
+		note = "황금빛 유리 외벽, 높이 약 249m (게임에서는 축소)",
+		sources = { wiki("63스퀘어") },
+		modern = true,
+	},
+	{
+		id = "gwangandaegyo",
+		name = "광안대교",
+		en = "Gwangan Bridge",
+		location = "부산광역시 수영구·해운대구",
+		built = "2003년 개통",
+		note = "총연장 7.42km 복층 현수교 (게임에서는 크게 축소)",
+		sources = { wiki("광안대교") },
+		modern = true,
+	},
+	{
+		id = "gamcheon",
+		name = "감천문화마을",
+		en = "Gamcheon Culture Village",
+		location = "부산광역시 사하구 감내2로 203 일대",
+		built = "1950년대 피란민 정착촌 · 2009년부터 마을미술 프로젝트",
+		note = "산비탈을 따라 계단식으로 늘어선 알록달록한 집들",
+		sources = { wiki("감천문화마을") },
+	},
+	{
+		id = "busanport",
+		name = "부산항",
+		en = "Port of Busan",
+		location = "부산광역시",
+		built = "1876년 개항",
+		note = "컨테이너 부두와 갠트리 크레인 (일반적인 항만 형태로 재구성)",
+		sources = { wiki("부산항") },
+	},
+	{
+		id = "cheomseongdae",
+		name = "첨성대",
+		hanja = "瞻星臺",
+		en = "Cheomseongdae Observatory",
+		designation = "국보",
+		location = "경상북도 경주시 인왕동",
+		built = "신라 선덕여왕 때 (7세기)",
+		note = "높이 약 9.17m, 27단으로 쌓은 돌, 꼭대기에 정(井)자석",
+		sources = { wiki("첨성대"), HERITAGE },
+	},
+	{
+		id = "daereungwon",
+		name = "대릉원",
+		hanja = "大陵苑",
+		en = "Daereungwon Tomb Complex",
+		designation = "사적",
+		location = "경상북도 경주시 황남동",
+		built = "신라 시대 고분군",
+		note = "천마총·황남대총 등 둥근 봉분이 모인 고분 공원",
+		sources = { wiki("대릉원"), HERITAGE },
+	},
+	{
+		id = "bulguksa",
+		name = "불국사 (청운교·백운교, 다보탑, 석가탑)",
+		hanja = "佛國寺",
+		en = "Bulguksa Temple",
+		designation = "사적 · 국보 · 유네스코 세계유산(1995)",
+		location = "경상북도 경주시 불국로 385",
+		built = "8세기 중엽 (통일신라)",
+		note = "청운교 17단·백운교 16단 돌계단, 다보탑(약 10.29m)·석가탑(약 10.75m)",
+		sources = { wiki("불국사"), wiki("불국사 다보탑"), wiki("불국사 삼층석탑"), HERITAGE },
+	},
+	{
+		id = "dolhareubang",
+		name = "돌하르방",
+		en = "Dol Hareubang (Jeju stone statues)",
+		designation = "제주특별자치도 민속문화유산",
+		location = "제주특별자치도",
+		built = "조선 시대 (18세기)",
+		note = "현무암으로 깎은 제주의 수호 석상",
+		sources = { wiki("돌하르방"), HERITAGE },
+	},
+}
+
+local byId = {}
+for _, entry in Credits do
+	byId[entry.id] = entry
+end
+
+return {
+	list = Credits,
+	byId = byId,
+}

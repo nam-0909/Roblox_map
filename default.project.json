@@ -1,0 +1,18 @@
+{
+  "name": "HanbitCity",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "HanbitCity": {
+        "$path": "build/HanbitCity.rbxm"
+      }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "HanbitCity": {
+        "$path": "src/HanbitCity"
+      }
+    }
+  }
+}

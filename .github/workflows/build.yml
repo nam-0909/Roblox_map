@@ -1,0 +1,37 @@
+# 한빛시 맵 빌드: 코드 검사 → Lune 으로 .rbxm/.rbxl 생성 → Rojo 빌드 확인 → 결과물을 Artifact 로 올림
+name: Build map
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools (rokit.toml)
+        uses: CompeyDev/setup-rokit@v0.2.1
+
+      - name: Format check (StyLua)
+        run: stylua --check src lune/build.luau lune/lib
+
+      - name: Lint (Selene)
+        run: selene src
+
+      - name: Build map (Lune)
+        run: lune run lune/build.luau
+
+      - name: Build place (Rojo)
+        run: rojo build default.project.json -o build/HanbitCity.rojo.rbxl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HanbitCity
+          path: |
+            build/HanbitCity.rbxm
+            build/HanbitCity.rbxl
+            CREDITS.md

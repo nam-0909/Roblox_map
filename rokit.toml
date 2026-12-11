@@ -1,0 +1,7 @@
+# Rokit 도구 목록: `rokit install` 한 번이면 아래 도구가 정확히 이 버전으로 설치된다.
+# https://github.com/rojo-rbx/rokit
+[tools]
+rojo = "rojo-rbx/rojo@7.7.1"
+lune = "lune-org/lune@0.11.2"
+selene = "Kampfkarren/selene@0.33.0"
+stylua = "JohnnyMorganz/StyLua@2.6.0"

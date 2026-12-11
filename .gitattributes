@@ -1,0 +1,5 @@
+*.rbxm binary
+*.rbxl binary
+*.jpg binary
+*.png binary
+*.luau text eol=lf

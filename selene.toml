@@ -1,0 +1,6 @@
+std = "roblox"
+exclude = ["lune/**", "tools/**", "build/**"]
+
+[lints]
+# 큰 빌더 함수가 많아 shadowing 은 의도적으로 쓰는 곳이 있다
+shadowing = "allow"
