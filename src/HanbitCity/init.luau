@@ -11,6 +11,8 @@
 ]]
 
 local Builder = require(script.Core.Builder)
+local Nature = require(script.Kit.Nature)
+local LightingPreset = require(script.World.LightingPreset)
 local Rng = require(script.Core.Rng)
 local Layout = require(script.World.Layout)
 local Terrain = require(script.World.Terrain)
@@ -33,7 +35,12 @@ local Busan = require(script.Districts.Busan)
 local HanbitCity = {}
 HanbitCity.Layout = Layout
 HanbitCity.Credits = require(script.Data.Credits)
-HanbitCity.VERSION = "1.0.0"
+HanbitCity.VERSION = "1.1.0"
+
+-- 조명 프리셋 (맵 모델에는 조명이 없으니 게임에 넣은 뒤 한 번 실행)
+function HanbitCity.ApplyLighting(lighting, options)
+	return LightingPreset.apply(lighting, options)
+end
 
 local V3 = Vector3.new
 local Y = Layout.Y
@@ -71,6 +78,41 @@ local function spawnPoints(root)
 	for _, s in list do
 		Fill.spawn(folder, s[1], s[2], s[3])
 	end
+	return folder
+end
+
+-- 북쪽·남쪽·서쪽 산의 숲 (성곽·물길·바다는 비움)
+local function forests(root, rng)
+	local folder = Builder.folder(root, "Forest")
+	local meshes = Terrain.meshes()
+	local big = { meshes[1], meshes[2], meshes[3] }
+	local C = Layout.channel
+	local function place(x, z)
+		if x > Layout.seaX - 25 or math.abs(x - Layout.wallX) < 32 then
+			return nil
+		end
+		if x < -1000 and z > C.z0 - 30 and z < C.z1 + 30 then
+			return nil
+		end
+		local h = Terrain.height(x, z)
+		if h < 6 then
+			return nil
+		end
+		local gx = Terrain.height(x + 6, z) - Terrain.height(x - 6, z)
+		local gz = Terrain.height(x, z + 6) - Terrain.height(x, z - 6)
+		if math.sqrt(gx * gx + gz * gz) / 12 > 1.15 then
+			return nil
+		end
+		if Layout.distToPath(x, z, Layout.hanyangRidge) < 20 then
+			return nil
+		end
+		return Terrain.meshHeight(x, z, big)
+	end
+	local n = 0
+	for _, m in big do
+		n += Nature.forest(folder, { x0 = m[1], x1 = m[2], z0 = m[3], z1 = m[4] }, 27, rng, place)
+	end
+	folder:SetAttribute("Trees", n)
 	return folder
 end
 
@@ -179,6 +221,12 @@ function HanbitCity.Build(parent, options)
 				if jejuCell then
 					Busan.jejuOrchard(root, rng(19), jejuCell)
 				end
+			end,
+		},
+		{
+			"Forest",
+			function()
+				forests(root, rng(20))
 			end,
 		},
 		{

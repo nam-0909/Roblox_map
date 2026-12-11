@@ -44,6 +44,22 @@ function Rng:pick(list)
 	return list[self:int(1, #list)]
 end
 
+-- 가중치 선택: list = { { 값, 가중치 }, ... } (배열이라 순서가 항상 같다)
+function Rng:weighted(list)
+	local total = 0
+	for _, e in list do
+		total += e[2]
+	end
+	local r = self:next() * total
+	for _, e in list do
+		r -= e[2]
+		if r <= 0 then
+			return e[1]
+		end
+	end
+	return list[#list][1]
+end
+
 function Rng:sign()
 	return self:next() < 0.5 and -1 or 1
 end

@@ -15,16 +15,36 @@
 | ![첨성대](docs/preview/cheomseongdae.jpg) 첨성대 | ![화성](docs/preview/hwaseong.jpg) 수원 화성·화홍문 | ![북촌](docs/preview/bukchon.jpg) 북촌 한옥마을·흥인지문 |
 | ![서촌](docs/preview/seochon.jpg) 서촌·독립문 | ![강남](docs/preview/south.jpg) 강남 대로·중앙 버스차로 | ![부산](docs/preview/busan.jpg) 감천마을·부산항·광안리 |
 | ![골목](docs/preview/street.jpg) 1인칭 높이 골목 | ![아파트](docs/preview/market.jpg) 시장·아파트 단지 | ![위에서](docs/preview/top.jpg) 위에서 본 지도 |
+| ![상가](docs/preview/shopfront.jpg) 들어갈 수 있는 1층 상가 | ![도심 거리](docs/preview/downtownStreet.jpg) 도심 거리 (볼라드·점자블록) | ![강남 거리](docs/preview/southStreet.jpg) 강남 이면도로 |
+| ![차량](docs/preview/cars.jpg) 택시·승용차·스쿠터 | ![유람선](docs/preview/boat.jpg) 한강 유람선 | |
 
 ## 한눈에 보기
 
 | 항목 | 값 |
 |---|---|
 | 크기 | 플레이 구역 약 2,500 × 2,370 studs (약 750 m × 710 m, 1 stud ≈ 0.3 m) |
-| 파트 수 | 70,306 개 (모두 Anchored) |
-| 파일 | `build/HanbitCity.rbxm` (맵 모델, 1.0 MB), `build/HanbitCity.rbxl` (테스트 플레이스) |
+| 파트 수 | 109,224 개 (모두 Anchored) |
+| 파일 | `build/HanbitCity.rbxm` (맵 모델, 1.7 MB), `build/HanbitCity.rbxl` (테스트 플레이스) |
+| 들어갈 수 있는 건물 | 302 채 (1층 상가·오피스 로비, 속성 `Enterable`) |
+| 옥상 사다리 | 169 개 (기어오를 수 있는 TrussPart) |
+| 숲 | 나무 2,414 그루 (`HanbitCity/Forest`) |
 | 스폰 지점 | 22 곳 (`HanbitCity/SpawnPoints`, 속성 `Zone`) |
 | 경계 | 플레이 구역 둘레에 보이지 않는 벽 (`HanbitCity/Terrain/Boundary`) |
+
+### 1.1 버전에서 달라진 점 (디테일 강화)
+
+- **들어갈 수 있는 1층**: 상가의 약 절반은 유리문으로 들어갈 수 있고, 안에 편의점(계산대·냉장고·진열대),
+  카페(테이블·소파), 식당(주방·테이블), 사무실(책상·책장)이 간판 이름에 맞춰 놓입니다. 고층 오피스는 모두 로비
+  (안내 데스크·엘리베이터 문·화분)로 들어갈 수 있습니다. 천장에는 조명(PointLight)이 있습니다.
+- **수직 이동**: 상가 건물 뒤쪽 TrussPart 사다리로 옥상에 올라갈 수 있습니다. 빌라 옥상에는 난간이 있습니다.
+- **건물 외관**: 오피스 유리 커튼월·세로 핀·옥상 기계실·냉각탑·헬기장, 아파트 발코니 유리 난간과 세대 구분 벽,
+  상가 차양·실외기·노란 가스관·세로 간판, 빌라 이름판.
+- **차량**: 승용차·해치백·SUV·1톤 트럭·택시(전조등·후미등·범퍼·번호판·사이드미러), 배달 스쿠터, 한강 유람선 3 척.
+- **거리 소품**: 노란 점자블록, 볼라드(한옥 마을은 돌), 소화전, 우체통, 분전함, 쓰레기봉투, 교통 표지판
+  (30·50·횡단보도·주차금지·어린이보호·일방통행), 가로수 보호판, 맨홀, 카페 테라스.
+- **자연**: 산 지형을 더 촘촘한 메시로 바꾸고 소나무·느티나무 위주의 숲을 심었습니다 (한양도성 성곽길은 비워 둠).
+  은행나무 가로수 모양도 다시 만들었습니다.
+- **조명 프리셋**: `HanbitCity.ApplyLighting(game.Lighting)` 한 줄로 Future 조명, 대기, 블룸, 색 보정, 햇살 효과를 켭니다.
 
 ```
                  북쪽 산 + 한양도성
@@ -46,7 +66,8 @@
 1. 이 저장소에서 `build/HanbitCity.rbxm` 을 내려받습니다 (GitHub 에서 파일 → Download raw file).
 2. Roblox Studio 에서 FPS 게임 플레이스를 엽니다.
 3. 탐색기(Explorer)에서 **Workspace 우클릭 → Insert from File…** → `HanbitCity.rbxm` 선택.
-4. **Workspace 속성에서 `StreamingEnabled` 를 켜 두는 것을 권장합니다** (파트가 7만 개라 모바일·저사양에서 큰 차이가 납니다).
+4. **Workspace 속성에서 `StreamingEnabled` 를 꼭 켜 두세요** (파트가 약 11만 개라 모바일·저사양에서 큰 차이가 납니다).
+5. 테스트 플레이스와 같은 조명을 쓰려면 아래 "조명 프리셋" 을 참고하세요.
 
 맵만 먼저 보고 싶다면 `build/HanbitCity.rbxl` 을 Studio 로 바로 열면 됩니다. 조명·대기·테스트 스폰이 설정되어 있습니다.
 
@@ -123,17 +144,41 @@ end)
 
 특정 구역만 쓰려면 `p:GetAttribute("Zone") == "Downtown"` 처럼 걸러서 쓰세요.
 
+### 조명 프리셋
+
+`.rbxm` 파일에는 조명이 들어 있지 않습니다. 생성기 소스(`ServerStorage.HanbitCity`)가 있다면 명령줄에서 한 번 실행하세요.
+
+```lua
+require(game.ServerStorage.HanbitCity).ApplyLighting(game.Lighting)
+-- 시간만 바꾸려면: .ApplyLighting(game.Lighting, { clockTime = 18 })
+```
+
+Lighting 에 `HanbitAtmosphere`, `HanbitBloom`, `HanbitColor`, `HanbitSunRays` 가 생깁니다. 이미 쓰는 효과가 있다면 겹치지 않게 하나만 남기세요.
+
+### 들어갈 수 있는 건물
+
+속성 `Enterable` 이 붙은 모델이 내부가 있는 건물입니다. 실내 교전 구역이나 상점 위치를 고를 때 쓸 수 있습니다.
+
+```lua
+for _, m in workspace.HanbitCity:GetDescendants() do
+	if m:IsA("Model") and m:GetAttribute("Enterable") then
+		local cf, size = m:GetBoundingBox() -- 건물 위치와 크기
+	end
+end
+```
+
 ### 구역별로 지우거나 옮기기
 
 맵은 구역별 모델로 나뉘어 있어서 필요 없는 곳은 통째로 지울 수 있습니다.
 `Terrain`(지면·산·물·경계) · `Palace` · `Gates` · `Walls` · `Towers` · `GwanganBridge` · `Gyeongju` · `North`(서촌·북촌·대로) ·
-`Downtown` · `Riverside` · `South` · `Busan` · `SpawnPoints`
+`Downtown` · `Riverside` · `South` · `Busan` · `Forest`(산의 숲) · `SpawnPoints`
 
 ### 성능 팁
 
 - `StreamingEnabled` 켜기 (가장 효과가 큼).
 - 모든 파트는 Anchored 입니다. 물은 충돌을 꺼 두었고, 경계 벽은 투명하며 그림자를 만들지 않습니다.
-- 더 가볍게 하려면 `North` 의 한옥 마을이나 `South` 의 아파트 일부를 지우는 것이 효과적입니다 (가장 파트가 많은 구역).
+- 실내 조명(PointLight 약 400 개)은 그림자를 끄고 범위를 작게 잡았습니다.
+- 더 가볍게 하려면 `Forest`(약 7,200 파트)를 지우거나, `North` 의 한옥 마을이나 `South` 의 아파트 일부를 지우는 것이 효과적입니다 (가장 파트가 많은 구역).
 
 ## 4. 맵을 다시 만들기 · 고치기
 
@@ -173,10 +218,10 @@ node render.cjs ../../build/preview.json ../../docs/preview overview palace
 src/HanbitCity/          맵 생성기 (Studio 와 Lune 에서 같은 코드가 돈다)
   init.luau              HanbitCity.Build(parent, options)
   Core/                  파트 만들기, 색, 난수, 지붕, 글자(SurfaceGui)
-  Kit/                   한옥, 성곽, 자연, 소품, 현대 건물 부품
+  Kit/                   한옥, 성곽, 자연, 소품, 현대 건물, 실내(Interior) 부품
   Landmarks/             경복궁, 숭례문·흥인지문, 성곽, 타워들, 광안대교, 경주
   Districts/             서촌·북촌, 도심, 한강변, 강남, 부산
-  World/                 도시 계획(Layout), 지형, 도로, 블록 채우기
+  World/                 도시 계획(Layout), 지형, 도로·거리 소품, 블록 채우기, 조명 프리셋
   Data/Credits.luau      명소별 출처 (안내판과 CREDITS.md 의 원본)
 lune/                    오프라인 빌드 스크립트
 build/                   완성된 맵 파일 (.rbxm/.rbxl)

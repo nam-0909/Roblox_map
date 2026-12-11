@@ -17,5 +17,11 @@
   "bukchon": {"pos": [500, 160, -330], "target": [700, 10, -700], "fov": 55, "shadows": true, "shadowRadius": 500},
   "seochon": {"pos": [-500, 160, -330], "target": [-800, 10, -700], "fov": 55, "shadows": true, "shadowRadius": 500},
   "street": {"pos": [487, 6, -470], "target": [487, 9, -760], "fov": 65, "shadows": true, "shadowRadius": 200},
-  "market": {"pos": [-120, 70, 470], "target": [-210, 5, 540], "fov": 60, "shadows": true, "shadowRadius": 250}
+  "market": {"pos": [-120, 70, 470], "target": [-210, 5, 540], "fov": 60, "shadows": true, "shadowRadius": 250},
+  "shopfront": {"pos": [-478, 6.5, 110], "target": [-492, 4, 80], "fov": 60, "shadows": true, "shadowRadius": 120},
+  "downtownStreet": {"pos": [-598, 6, 20], "target": [-598, 8, -200], "fov": 65, "shadows": true, "shadowRadius": 200},
+  "southStreet": {"pos": [575, 6, 893], "target": [575, 9, 640], "fov": 65, "shadows": true, "shadowRadius": 200},
+  "cars": {"pos": [272, 8, 114], "target": [287, 2.5, 100], "fov": 55, "shadows": true, "shadowRadius": 80},
+  "interior": {"pos": [-491, 5.5, 89.5], "target": [-491, 3.5, 66], "fov": 75, "shadows": true, "shadowRadius": 60},
+  "boat": {"pos": [195, 32, 160], "target": [240, 4, 205], "fov": 55, "shadows": true, "shadowRadius": 120}
 }

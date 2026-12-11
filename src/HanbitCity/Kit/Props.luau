@@ -85,25 +85,110 @@ function Props.busStop(parent, cf, name)
 	return m
 end
 
-function Props.car(parent, cf, rng, color)
-	local m = Builder.model(parent, "Car")
-	color = color or rng:pick(Palette.carColors)
-	Builder.box(m, V3(6.2, 2.4, 14), cf * CFrame.new(0, 2.0, 0), color, Mat.SmoothPlastic)
-	Builder.box(m, V3(5.6, 2.0, 7.2), cf * CFrame.new(0, 4.1, 0.6), Palette.glassDark, Mat.Glass)
-	Builder.box(m, V3(5.7, 0.3, 6.8), cf * CFrame.new(0, 5.2, 0.6), color, Mat.SmoothPlastic)
-	for _, x in { -2.9, 2.9 } do
-		for _, z in { -4.4, 4.4 } do
-			Builder.cyl(m, 1.0, 2.6, cf * CFrame.new(x, 1.3, z), Palette.black, Mat.Rubber)
+-- 차량 공통: 바퀴 4개 + 앞뒤 등 + 범퍼 + 번호판
+local function wheels(m, cf, x, z, d)
+	for _, sx in { -x, x } do
+		for _, sz in { -z, z } do
+			Builder.cyl(m, 1.0, d, cf * CFrame.new(sx, d / 2, sz), Palette.black, Mat.Rubber)
 		end
 	end
-	Builder.box(m, V3(4.6, 0.6, 0.2), cf * CFrame.new(0, 2.4, -7.05), Color3.fromRGB(250, 250, 230), Mat.SmoothPlastic)
-	Builder.box(m, V3(5, 0.6, 0.2), cf * CFrame.new(0, 2.6, 7.05), Color3.fromRGB(200, 30, 30), Mat.SmoothPlastic)
+end
+
+local function carEnds(m, cf, W, L, y)
+	local half = L / 2
+	for _, sx in { -1, 1 } do
+		Builder.box(m, V3(1.3, 0.55, 0.2), cf * CFrame.new(sx * (W / 2 - 1.0), y, -half - 0.05), Color3.fromRGB(250, 248, 230), Mat.Neon)
+		Builder.box(m, V3(1.3, 0.55, 0.2), cf * CFrame.new(sx * (W / 2 - 1.0), y + 0.1, half + 0.05), Color3.fromRGB(200, 24, 24), Mat.Neon)
+	end
+	Builder.box(m, V3(2.2, 0.55, 0.15), cf * CFrame.new(0, y - 0.15, -half - 0.05), Palette.black, Mat.SmoothPlastic)
+	for _, sz in { -1, 1 } do
+		Builder.box(m, V3(W + 0.1, 0.7, 0.6), cf * CFrame.new(0, 1.2, sz * (half - 0.1)), Palette.metalDark, Mat.SmoothPlastic)
+		Builder.box(m, V3(1.7, 0.5, 0.08), cf * CFrame.new(0, 1.25, sz * (half + 0.24)), Palette.white, Mat.SmoothPlastic)
+	end
+end
+
+-- 승용차 (세단·해치백·SUV) 또는 1톤 트럭. cf = 바닥 중심, LookVector = 앞
+function Props.car(parent, cf, rng, color, kind)
+	kind = kind or rng:weighted({ { "sedan", 5 }, { "hatch", 2 }, { "suv", 3 }, { "truck", 1.2 } })
+	color = color
+		or (kind == "truck" and rng:pick({ Palette.white, Palette.busBlue, Color3.fromRGB(40, 70, 140) }) or rng:pick(Palette.carColors))
+	local m = Builder.model(parent, "Car")
+	local glass, gm = Palette.glassDark, Mat.Glass
+	if kind == "truck" then
+		-- 1톤 트럭: 앞 캡 + 짐칸
+		local L = 15
+		Builder.box(m, V3(6.2, 4.6, 4.4), cf * CFrame.new(0, 3.4, -L / 2 + 2.2), color, Mat.SmoothPlastic)
+		Builder.box(m, V3(5.4, 2.0, 0.2), cf * CFrame.new(0, 4.4, -L / 2 - 0.02), glass, gm)
+		for _, sx in { -1, 1 } do
+			Builder.box(m, V3(0.2, 1.8, 2.6), cf * CFrame.new(sx * 3.11, 4.3, -L / 2 + 2.0), glass, gm)
+		end
+		Builder.box(m, V3(6.4, 0.5, 10), cf * CFrame.new(0, 2.3, 2.4), Palette.metalDark, Mat.Metal)
+		Builder.box(m, V3(6.4, 1.6, 0.3), cf * CFrame.new(0, 3.35, 7.25), Palette.metal, Mat.Metal)
+		for _, sx in { -1, 1 } do
+			Builder.box(m, V3(0.3, 1.6, 10), cf * CFrame.new(sx * 3.05, 3.35, 2.4), Palette.metal, Mat.Metal)
+		end
+		if rng:chance(0.5) then
+			Builder.box(m, V3(5.6, 2.4, 6), cf * CFrame.new(0, 3.75, 3), rng:pick(Palette.pastels), Mat.SmoothPlastic)
+		end
+		wheels(m, cf, 2.8, 4.8, 2.2)
+		carEnds(m, cf, 6.2, L, 2.2)
+		return m
+	end
+	local W = kind == "suv" and 6.4 or 6.1
+	local L = kind == "hatch" and 12 or (kind == "suv" and 14.6 or 14)
+	local bodyH = kind == "suv" and 2.4 or 1.9
+	local y0 = kind == "suv" and 1.0 or 0.9
+	local top = y0 + bodyH
+	Builder.box(m, V3(W, bodyH, L), cf * CFrame.new(0, y0 + bodyH / 2, 0), color, Mat.SmoothPlastic, { Reflectance = 0.05 })
+	-- 실내(유리) + 앞유리 쐐기 + 지붕 (+ 세단은 뒷유리 쐐기)
+	local cabH = kind == "suv" and 2.3 or 1.9
+	local zf = kind == "hatch" and -2.0 or -2.6
+	local zr = kind == "sedan" and 2.4 or L / 2 - 0.6
+	local ws = kind == "suv" and 1.4 or 2.0
+	Builder.wedge(m, V3(W - 0.5, cabH, ws), cf * CFrame.new(0, top + cabH / 2, zf + ws / 2), glass, gm)
+	Builder.box(m, V3(W - 0.6, cabH - 0.3, zr - zf - ws), cf * CFrame.new(0, top + (cabH - 0.3) / 2, (zf + ws + zr) / 2), glass, gm)
+	Builder.box(
+		m,
+		V3(W - 0.4, 0.3, zr - zf - ws + 0.2),
+		cf * CFrame.new(0, top + cabH - 0.15, (zf + ws + zr) / 2),
+		color,
+		Mat.SmoothPlastic
+	)
+	if kind == "sedan" then
+		Builder.wedge(m, V3(W - 0.5, cabH, 1.4), cf * CFrame.new(0, top + cabH / 2, zr + 0.7) * CFrame.Angles(0, math.pi, 0), glass, gm)
+	end
+	for _, sx in { -1, 1 } do
+		Builder.box(m, V3(0.5, 0.45, 0.7), cf * CFrame.new(sx * (W / 2 + 0.2), top + 0.6, zf + 0.6), color, Mat.SmoothPlastic)
+	end
+	wheels(m, cf, W / 2 - 0.35, L / 2 - 2.6, kind == "suv" and 2.8 or 2.5)
+	carEnds(m, cf, W, L, top - 0.5)
+	return m
+end
+
+-- 배달 오토바이 (스쿠터 + 배달통). cf 정면 = 앞바퀴 쪽
+function Props.scooter(parent, cf, rng)
+	local m = Builder.model(parent, "Scooter")
+	local c = rng:pick({ Palette.white, Palette.busRed, Palette.black, Palette.busBlue })
+	Builder.box(m, V3(1.3, 1.3, 4.2), cf * CFrame.new(0, 1.7, 0.2), c, Mat.SmoothPlastic)
+	Builder.box(m, V3(1.2, 0.4, 1.9), cf * CFrame.new(0, 2.55, 0.8), Palette.black, Mat.Fabric)
+	Builder.beam(m, cf * V3(0, 1.4, -1.9), cf * V3(0, 3.8, -1.6), 0.5, 0.5, c, Mat.SmoothPlastic)
+	Builder.box(m, V3(2.4, 0.25, 0.25), cf * CFrame.new(0, 3.85, -1.6), Palette.metalDark, Mat.Metal)
+	for _, z in { -1.9, 1.7 } do
+		Builder.cyl(m, 0.6, 1.8, cf * CFrame.new(0, 0.9, z), Palette.black, Mat.Rubber)
+	end
+	Builder.box(
+		m,
+		V3(2.2, 2.0, 2.2),
+		cf * CFrame.new(0, 3.75, 2.1),
+		rng:pick({ Palette.busRed, Palette.white, Palette.tankYellow }),
+		Mat.SmoothPlastic
+	)
 	return m
 end
 
 function Props.taxi(parent, cf, rng)
-	local m = Props.car(parent, cf, rng, Palette.taxiOrange)
-	Text.sign(m, cf * CFrame.new(0, 5.9, 0.6) * CFrame.Angles(0, math.pi / 2, 0), V3(3, 1, 0.8), "TAXI", {
+	local m = Props.car(parent, cf, rng, Palette.taxiOrange, "sedan")
+	Text.sign(m, cf * CFrame.new(0, 5.2, 0.3) * CFrame.Angles(0, math.pi / 2, 0), V3(3, 1, 0.8), "TAXI", {
 		bg = Palette.white,
 		color = Palette.black,
 		both = true,
@@ -412,6 +497,124 @@ function Props.lifeguardTower(parent, cf)
 	Builder.box(parent, V3(6.5, 0.6, 6.5), cf * CFrame.new(0, 9, 0), Palette.white, Mat.WoodPlanks)
 	Builder.box(parent, V3(6, 4.5, 6), cf * CFrame.new(0, 11.5, 0), Palette.busRed, Mat.SmoothPlastic)
 	Builder.wedge(parent, V3(2, 9, 8), cf * CFrame.new(0, 4.5, -7), Palette.white, Mat.WoodPlanks)
+end
+
+------------------------------------------------------------------------
+-- 거리 잡동사니 (한국 길거리 느낌)
+------------------------------------------------------------------------
+
+-- 지상식 소화전 (빨강)
+function Props.hydrant(parent, cf)
+	local red = Color3.fromRGB(200, 36, 32)
+	Builder.cylY(parent, 2.4, 1.1, cf * CFrame.new(0, 1.2, 0), red, Mat.Metal)
+	Builder.ball(parent, 1.15, cf * V3(0, 2.45, 0), red, Mat.Metal)
+	Builder.cyl(parent, 2.0, 0.55, cf * CFrame.new(0, 1.7, 0), Palette.tankYellow, Mat.Metal)
+end
+
+-- 볼라드 (돌 또는 금속 말뚝)
+function Props.bollard(parent, pos, stone)
+	if stone then
+		Builder.cylY(parent, 2.6, 1.1, CFrame.new(pos + V3(0, 1.3, 0)), Palette.granite, Mat.Granite)
+	else
+		Builder.cylY(parent, 2.8, 0.7, CFrame.new(pos + V3(0, 1.4, 0)), Palette.metalDark, Mat.Metal)
+		Builder.cylY(parent, 0.3, 0.75, CFrame.new(pos + V3(0, 2.3, 0)), Palette.tankYellow, Mat.SmoothPlastic)
+	end
+end
+
+-- 종량제 쓰레기봉투 더미
+function Props.trashBags(parent, cf, rng)
+	local n = rng:int(2, 4)
+	for i = 1, n do
+		local sz = V3(rng:range(1.4, 2.0), rng:range(1.3, 1.8), rng:range(1.4, 2.0))
+		Builder.box(
+			parent,
+			sz,
+			cf
+				* CFrame.new(rng:range(-1.4, 1.4), sz.Y / 2 + (i > 3 and 1.2 or 0), rng:range(-0.8, 0.8))
+				* CFrame.Angles(0, rng:range(-0.6, 0.6), rng:range(-0.15, 0.15)),
+			rng:chance(0.7) and Color3.fromRGB(236, 238, 236) or Color3.fromRGB(150, 196, 230),
+			Mat.Plastic,
+			{ CastShadow = false }
+		)
+	end
+end
+
+-- 사각 교통표지판 (글자). cf 정면 = 운전자 쪽
+function Props.trafficSign(parent, cf, text, bg, fg)
+	Builder.cylY(parent, 8.6, 0.35, cf * CFrame.new(0, 4.3, 0.2), Palette.metal, Mat.Metal)
+	Text.sign(parent, cf * CFrame.new(0, 8.2, 0), V3(2.8, 2.8, 0.2), text, {
+		bg = bg or Palette.roadSignBlue,
+		color = fg or Palette.white,
+		ppu = 24,
+	})
+end
+
+-- 에어컨 실외기. cf 정면 = 팬이 보이는 쪽
+function Props.acUnit(parent, cf)
+	Builder.box(parent, V3(3.0, 2.2, 1.2), cf, Color3.fromRGB(222, 222, 216), Mat.SmoothPlastic)
+	Builder.cyl(parent, 0.1, 1.7, cf * CFrame.new(-0.4, 0, -0.62) * CFrame.Angles(0, math.pi / 2, 0), Palette.metalDark, Mat.Metal)
+end
+
+-- 빨간 우체통
+function Props.mailbox(parent, cf)
+	Builder.box(parent, V3(1.8, 3.2, 1.5), cf * CFrame.new(0, 1.6, 0), Color3.fromRGB(206, 40, 36), Mat.Metal)
+	Builder.box(parent, V3(1.2, 0.2, 0.1), cf * CFrame.new(0, 2.6, -0.76), Palette.black, Mat.SmoothPlastic)
+end
+
+-- 전기 분전함 (회녹색 상자)
+function Props.utilityBox(parent, cf)
+	Builder.box(parent, V3(2.6, 3.4, 1.3), cf * CFrame.new(0, 1.7, 0), Color3.fromRGB(150, 160, 150), Mat.Metal)
+end
+
+-- 야외 테이블 + 의자 두 개 (+ 파라솔)
+function Props.cafeSet(parent, cf, rng, parasolColor)
+	Builder.cylY(parent, 2.6, 0.4, cf * CFrame.new(0, 1.3, 0), Palette.metal, Mat.Metal)
+	Builder.cylY(parent, 0.2, 3.2, cf * CFrame.new(0, 2.7, 0), Palette.white, Mat.SmoothPlastic)
+	local chair = rng:pick({ Palette.white, Color3.fromRGB(60, 110, 200), Palette.busGreen, Color3.fromRGB(200, 60, 50) })
+	for _, sx in { -1, 1 } do
+		Builder.box(parent, V3(1.6, 1.6, 1.6), cf * CFrame.new(sx * 2.4, 0.8, 0), chair, Mat.Plastic)
+	end
+	if parasolColor then
+		Builder.cylY(parent, 6.4, 0.25, cf * CFrame.new(0, 5.8, 0), Palette.white, Mat.Metal)
+		Builder.cylY(parent, 0.5, 8, cf * CFrame.new(0, 8.8, 0), parasolColor, Mat.Fabric)
+	end
+end
+
+-- 강 유람선: cf = 수면 위 선체 중심, LookVector = 뱃머리
+function Props.cruiseBoat(parent, cf, name)
+	local m = Builder.model(parent, "CruiseBoat")
+	local L, W = 50, 15
+	Builder.box(m, V3(W, 5, L - 8), cf * CFrame.new(0, 0.5, 4), Palette.white, Mat.SmoothPlastic)
+	-- 뾰족한 뱃머리 (쐐기 두 개를 눕혀 평면 삼각형으로)
+	for _, sx in { -1, 1 } do
+		Builder.wedge(
+			m,
+			V3(5, W / 2, 8),
+			cf * CFrame.new(sx * W / 4, 0.5, -L / 2 + 4) * CFrame.Angles(0, 0, -sx * math.pi / 2),
+			Palette.white
+		)
+	end
+	Builder.box(m, V3(W + 0.1, 1.2, L - 8), cf * CFrame.new(0, -1.4, 4), Palette.busBlue, Mat.SmoothPlastic)
+	-- 1층 객실 + 2층 객실 + 조타실
+	Builder.box(m, V3(W - 2, 6, L - 18), cf * CFrame.new(0, 6, 6), Palette.white, Mat.SmoothPlastic)
+	Builder.box(m, V3(W - 1.9, 3, L - 19), cf * CFrame.new(0, 6.4, 6), Palette.glassDark, Mat.Glass, { Reflectance = 0.15 })
+	Builder.box(m, V3(W - 4, 5, L - 28), cf * CFrame.new(0, 11.5, 8), Palette.white, Mat.SmoothPlastic)
+	Builder.box(m, V3(W - 3.9, 2.4, L - 29), cf * CFrame.new(0, 11.8, 8), Palette.glassDark, Mat.Glass, { Reflectance = 0.15 })
+	Builder.box(m, V3(W, 0.4, L - 16), cf * CFrame.new(0, 14.2, 6), Palette.busBlue, Mat.SmoothPlastic)
+	Builder.cylY(m, 6, 1.6, cf * CFrame.new(0, 17, 14), Palette.busRed, Mat.Metal)
+	local sign = Builder.box(m, V3(0.2, 2, 18), cf * CFrame.new(W / 2 - 0.9, 10.8, 6), Palette.white, Mat.SmoothPlastic)
+	Text.surface(sign, name, { face = Enum.NormalId.Right, color = Palette.busBlue, ppu = 12 })
+	Text.surface(sign, name, { face = Enum.NormalId.Left, color = Palette.busBlue, ppu = 12 })
+	return m
+end
+
+-- 노면 맨홀 뚜껑
+function Props.manhole(parent, pos)
+	Builder.cylY(parent, 0.08, 3, CFrame.new(pos + V3(0, 0.04, 0)), Palette.metalDark, Mat.DiamondPlate, {
+		CanCollide = false,
+		CanQuery = false,
+		CastShadow = false,
+	})
 end
 
 return Props

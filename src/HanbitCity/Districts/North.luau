@@ -85,6 +85,7 @@ function North.seochon(root, rng)
 			end)
 			Fill.courtyard(model, inner, rng, rng:chance(0.5) and "parking" or "zelkova")
 			Fill.parkedCars(model, cell, rng, 0.2)
+			Streets.clutter(model, cell, rng, { spacing = 34 })
 		end
 	end
 	-- 골목 전봇대 (동서 도로 몇 줄)
@@ -177,6 +178,7 @@ function North.bukchon(root, rng)
 				end
 			end)
 			Fill.courtyard(model, inner, rng, "persimmon")
+			Streets.clutter(model, cell, rng, { spacing = 36, stone = true })
 		end
 	end
 	-- 골목 가로등 (전통 등 모양 대신 낮은 가로등)

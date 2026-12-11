@@ -42,6 +42,32 @@ Layout.seaX = 1180
 
 -- 성곽
 Layout.wallX = -1240 -- 수원 화성 서쪽 성벽 중심선
+-- 한양도성 경로 (x, z): 북쪽 산 능선, 남산 구간
+Layout.hanyangRidge = {
+	{ -1240, -1075 },
+	{ -950, -1120 },
+	{ -650, -1150 },
+	{ -320, -1160 },
+	{ 0, -1172 },
+	{ 320, -1160 },
+	{ 620, -1168 },
+	{ 860, -1175 },
+	{ 1040, -1110 },
+}
+Layout.hanyangNamsan = { { 400, 80 }, { 500, 40 }, { 600, 5 }, { 700, -25 }, { 800, -75 }, { 900, -190 }, { 990, -315 } }
+
+-- 점에서 꺾은선까지의 수평 거리
+function Layout.distToPath(x, z, path)
+	local best = math.huge
+	for k = 1, #path - 1 do
+		local ax, az, bx, bz = path[k][1], path[k][2], path[k + 1][1], path[k + 1][2]
+		local dx, dz = bx - ax, bz - az
+		local t = math.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1)
+		local px, pz = ax + dx * t - x, az + dz * t - z
+		best = math.min(best, math.sqrt(px * px + pz * pz))
+	end
+	return best
+end
 
 -- 북쪽 구역
 Layout.seochon = {

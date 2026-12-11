@@ -108,11 +108,60 @@ local function triColor(h, ny, n)
 	end
 end
 
--- 사각 영역을 삼각형 메시로 덮는다
-function Terrain.mesh(parent, x0, x1, z0, z1, cell)
+-- 산 메시 목록 { x0, x1, z0, z1, 격자 크기 } (나무 배치도 같은 목록으로 실제 메시 높이를 계산한다)
+function Terrain.meshes()
+	local M = Layout.map
+	local N = Layout.namsan
+	local G = Layout.gamcheon
+	return {
+		{ M.x0, Layout.seaX, M.z0, -955, 40 },
+		{ M.x0, Layout.seaX, 1188, M.z1, 40 },
+		{ M.x0, -1252, -955, 1188, 44 },
+		{ N.x0, N.x1, N.z0, N.z1, 26 },
+		{ G.x0, G.x1, G.z0, G.z1, 22 },
+	}
+end
+
+local function grid(x0, x1, z0, z1, cell)
 	local nx = math.max(1, math.ceil((x1 - x0) / cell))
 	local nz = math.max(1, math.ceil((z1 - z0) / cell))
-	local dx, dz = (x1 - x0) / nx, (z1 - z0) / nz
+	return nx, nz, (x1 - x0) / nx, (z1 - z0) / nz
+end
+
+local function vertexH(x, z)
+	local h = Terrain.height(x, z)
+	return h < 0.8 and -0.9 or h
+end
+
+-- 삼각형 메시 표면의 실제 높이 (나무가 뜨거나 묻히지 않게)
+function Terrain.meshHeight(x, z, list)
+	for _, m in list or Terrain.meshes() do
+		local x0, x1, z0, z1 = m[1], m[2], m[3], m[4]
+		if x >= x0 and x <= x1 and z >= z0 and z <= z1 then
+			local nx, nz, dx, dz = grid(x0, x1, z0, z1, m[5])
+			local fi, fj = (x - x0) / dx, (z - z0) / dz
+			local i, j = math.clamp(math.floor(fi), 0, nx - 1), math.clamp(math.floor(fj), 0, nz - 1)
+			local u, v = fi - i, fj - j
+			local h00, h10 = vertexH(x0 + i * dx, z0 + j * dz), vertexH(x0 + (i + 1) * dx, z0 + j * dz)
+			local h01, h11 = vertexH(x0 + i * dx, z0 + (j + 1) * dz), vertexH(x0 + (i + 1) * dx, z0 + (j + 1) * dz)
+			if (i + j) % 2 == 0 then
+				if u >= v then
+					return h00 + (h10 - h00) * u + (h11 - h10) * v
+				end
+				return h00 + (h11 - h01) * u + (h01 - h00) * v
+			end
+			if u + v <= 1 then
+				return h00 + (h10 - h00) * u + (h01 - h00) * v
+			end
+			return h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v)
+		end
+	end
+	return Terrain.surface(x, z)
+end
+
+-- 사각 영역을 삼각형 메시로 덮는다
+function Terrain.mesh(parent, x0, x1, z0, z1, cell)
+	local nx, nz, dx, dz = grid(x0, x1, z0, z1, cell)
 	local hs = {}
 	for i = 0, nx do
 		hs[i] = {}
@@ -269,13 +318,9 @@ function Terrain.build(root)
 
 	-- 산과 언덕
 	local hills = Builder.folder(folder, "Mountains")
-	Terrain.mesh(hills, M.x0, Layout.seaX, M.z0, -955, 55)
-	Terrain.mesh(hills, M.x0, Layout.seaX, 1188, M.z1, 55)
-	Terrain.mesh(hills, M.x0, -1252, -955, 1188, 55)
-	local N = Layout.namsan
-	Terrain.mesh(hills, N.x0, N.x1, N.z0, N.z1, 26)
-	local G = Layout.gamcheon
-	Terrain.mesh(hills, G.x0, G.x1, G.z0, G.z1, 22)
+	for _, m in Terrain.meshes() do
+		Terrain.mesh(hills, m[1], m[2], m[3], m[4], m[5])
+	end
 	retainingWall(hills)
 
 	-- 보이지 않는 맵 경계

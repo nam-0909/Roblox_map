@@ -324,6 +324,15 @@ function Riverside.build(root, rng)
 	for i = 0, 5 do
 		Props.bench(namsan, CFrame.new(395, Y.ground, -300 + i * 60) * CFrame.Angles(0, -math.pi / 2, 0))
 	end
+	-- 한강 유람선 (다리·섬을 피한 자리)
+	local boats = Builder.folder(model, "Boats")
+	for k, b in { { -520, 300, -1 }, { 240, 205, 1 }, { 640, 290, -1 } } do
+		Props.cruiseBoat(
+			boats,
+			CFrame.new(b[1], Y.water, b[2]) * CFrame.Angles(0, b[3] * math.pi / 2, 0),
+			"한빛 유람선 " .. k .. "호"
+		)
+	end
 	return model
 end
 

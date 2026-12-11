@@ -158,30 +158,19 @@ end
 function Walls.hanyang(root)
 	local model = Builder.model(root, "Hanyangdoseong")
 	local opts = { height = 16, thickness = 9, outward = -1, segment = 26, parapet = { unit = 10, color = Palette.granite } }
-	local ridge = {
-		V3(-1240, 0, -1075),
-		V3(-950, 0, -1120),
-		V3(-650, 0, -1150),
-		V3(-320, 0, -1160),
-		V3(0, 0, -1172),
-		V3(320, 0, -1160),
-		V3(620, 0, -1168),
-		V3(860, 0, -1175),
-		V3(1040, 0, -1110),
-	}
+	local function path(list)
+		local pts = {}
+		for _, p in list do
+			table.insert(pts, V3(p[1], 0, p[2]))
+		end
+		return pts
+	end
+	local ridge = path(Layout.hanyangRidge)
 	Fortress.pathWall(model, ridge, function(x, z)
 		return Terrain.height(x, z)
 	end, opts)
 	-- 남산 구간 (숭례문 쪽에서 정상을 지나 동쪽으로)
-	local namsan = {
-		V3(400, 0, 80),
-		V3(500, 0, 40),
-		V3(600, 0, 5),
-		V3(700, 0, -25),
-		V3(800, 0, -75),
-		V3(900, 0, -190),
-		V3(990, 0, -315),
-	}
+	local namsan = path(Layout.hanyangNamsan)
 	Fortress.pathWall(model, namsan, function(x, z)
 		return math.max(Y.walk, Terrain.height(x, z))
 	end, { height = 12, thickness = 8, outward = 1, segment = 20, parapet = { unit = 9 } })

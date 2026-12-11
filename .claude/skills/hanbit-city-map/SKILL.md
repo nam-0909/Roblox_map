@@ -30,12 +30,20 @@ In a cloud container without Rokit, `cargo install rojo lune selene stylua --loc
    come from `Data/Names.luau` and are fictional. Do not recreate copyrighted modern statues or artworks.
 4. **Deterministic**: take randomness only from the `rng` passed in (`Core/Rng.luau`), never `math.random`.
    Each build step in `init.luau` gets its own salted RNG, so a change in one district does not reshuffle the others.
+   For weighted picks use `rng:weighted({ { value, weight }, ... })`: an array, never a dictionary (pairs order is not stable).
 5. **All coordinates live in `World/Layout.luau`**. 1 stud ≈ 0.3 m. North = -Z, east = +X. Ground top 0, road top 0.2,
    sidewalk/lot top 0.8 (`Layout.Y`). Check new things with `Layout.overlaps` against roads, holes and landmarks.
 6. **Orientation**: `CFrame.Angles(0, θ, 0)` has LookVector (-sinθ, 0, -cosθ): θ = 0 faces north, π faces south,
    -π/2 faces east, π/2 faces west. Buildings from `Kit/Modern` and `Streets.lots` face their LookVector (the road).
-7. **Part budget**: the whole map is about 70k parts. Measure before you add: a hanok house costs about 210 parts,
-   a hall about 118, an apartment 49, an office 25, a shop 15 to 18, a tree 4.4. Prefer fewer, larger parts.
+7. **Part budget**: the whole map is about 109k parts; keep it under about 150k (players are told to use StreamingEnabled).
+   Measure before you add (`build` prints per-step counts): a hanok house costs about 210 parts, a hall about 80,
+   an apartment about 98, an office about 62 (with lobby), a shop about 36 (an enterable one about 44, a closed one about 30),
+   a villa 56, a car 20, a scooter 7, a street tree 6 to 8, a forest tree 3. Prefer fewer, larger parts.
+8. **Freedom of movement**: interiors come from `Kit/Interior.luau` (`storefront`, `lobby`; doors are `DOOR_W` 6 × `DOOR_H` 7.8,
+   enough for a character). Mark enterable models with the attribute `Enterable = true`. Climbable things are `TrussPart`
+   (X and Z = 2, Y a multiple of 2). Keep doors, ladders and sidewalks free of props.
+9. **Lights**: `PointLight` only inside buildings and lamps, `Shadows = false`, small `Range`. The `.rbxm` carries no
+   Lighting settings: `World/LightingPreset.luau` (`HanbitCity.ApplyLighting(lighting, { clockTime })`) sets them.
 
 ## Where things are
 
@@ -43,10 +51,10 @@ In a cloud container without Rokit, `cargo install rojo lune selene stylua --loc
 |---|---|
 | `init.luau` | `Build(parent, options)`, the build steps and the 22 spawn markers (`SpawnPoints`, attribute `Zone`) |
 | `Core/` | Builder (box, wedge, tri, quad, slab, slabHoles), Palette, Rng, Roof (hanok roofs), Text |
-| `Kit/` | Hanok (hall, house, damjang, corridor), Fortress, Nature, Props, Modern |
+| `Kit/` | Hanok (hall, house, damjang, corridor), Fortress, Nature (street trees, `forest`), Props (cars by kind, taxi, bus, scooter, cruise boat, street furniture), Modern (shop, office, apartment, villa), Interior (shop and lobby interiors) |
 | `Landmarks/` | Gyeongbokgung, Gates (Sungnyemun, Heunginjimun), Walls (Hanyang, Hwaseong), Towers (Namsan, Lotte-style, 63-style), GwanganBridge, Gyeongju |
 | `Districts/` | North (Seochon, Bukchon, boulevard), Downtown, Riverside, South, Busan (with the Jeju orchard) |
-| `World/` | Layout, Terrain (height function, mesh, water, boundary), Streets (cells, lots, markings), Fill (block fillers, spawn) |
+| `World/` | Layout (also `hanyangRidge`, `distToPath`), Terrain (height function, `meshes`, `meshHeight`, water, boundary), Streets (cells, lots, markings, manholes, `clutter`), Fill (block fillers, spawn), LightingPreset |
 
 ## Workflow for a change
 
@@ -54,6 +62,7 @@ In a cloud container without Rokit, `cargo install rojo lune selene stylua --loc
 2. `lune run lune/build.luau`: it must finish without errors. Compare the per-step part counts with the previous run.
 3. Check it visually: `cd tools/preview && node render.cjs ../../build/preview.json <outDir> <view>`. The views are in
    `tools/preview/views.json`; add one for a new area. Then read the PNG. Look for overlaps, floating or buried parts,
-   things standing on roads, and signs facing the wrong way.
+   things standing on roads, and signs facing the wrong way. The renderer draws neither SurfaceGui text nor PointLights,
+   and shows a TrussPart as a box. To check an interior, render a copy of the model with the parts above the ceiling removed.
 4. `stylua src lune/build.luau lune/lib` and `selene src` (selene downloads the Roblox std on its first run).
 5. Update `docs/preview/*.jpg` if the look changed. Commit `build/HanbitCity.rbxm`, `build/HanbitCity.rbxl` and `CREDITS.md` together with the code.

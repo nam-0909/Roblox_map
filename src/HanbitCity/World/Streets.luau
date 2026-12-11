@@ -128,6 +128,18 @@ function Streets.markSegment(parent, along, c0, c1, s0, s1, width)
 	elseif width >= 20 then
 		seg(mid - 0.35, mid + 0.35, s0, s1, Palette.laneYellow)
 	end
+	-- 맨홀 뚜껑 (차로 가운데, 일정 간격)
+	if width >= 20 then
+		local Props = require(script.Parent.Parent.Kit.Props)
+		local k = 0
+		local s = s0 + 34
+		while s < s1 - 20 do
+			local c = mid + ((k % 2 == 0) and 1 or -1) * width / 4
+			Props.manhole(parent, along == "z" and V3(c, Y.road, s) or V3(s, Y.road, c))
+			s += 96
+			k += 1
+		end
+	end
 end
 
 -- 횡단보도: 진행 방향 along 의 도로를 가로질러 s 위치에
@@ -298,9 +310,105 @@ function Streets.sidewalkProps(parent, cell, rng, o)
 			if k % 2 == 0 then
 				if o.trees ~= false then
 					Nature.tree(parent, p, treeKind, rng, o.treeScale or 0.85)
+					-- 가로수 보호 덮개
+					Builder.box(parent, V3(4, 0.1, 4), CFrame.new(p + V3(0, 0.05, 0)), Palette.metalDark, Mat.DiamondPlate, {
+						CanCollide = false,
+						CastShadow = false,
+					})
 				end
 			elseif o.lamps ~= false then
 				Props.streetLamp(parent, p, out, (k + e) % 4 == 1)
+			end
+		end
+	end
+	if o.clutter ~= false then
+		Streets.clutter(parent, cell, rng, { spacing = spacing, offset = off, stone = o.stoneBollards })
+	end
+end
+
+--[[
+	clutter: 보도 위 생활 소품
+	점자블록(노란 띠), 모퉁이 볼라드, 소화전, 쓰레기봉투, 우체통, 분전함, 배달 오토바이, 교통표지판
+	가로수·가로등 사이(간격의 절반 지점)에 놓아 서로 겹치지 않게 한다.
+]]
+local SIGNS = {
+	{ "30", Palette.white, Palette.busRed },
+	{ "50", Palette.white, Palette.busRed },
+	{ "횡단\n보도", Palette.roadSignBlue, Palette.white },
+	{ "주차\n금지", Palette.white, Palette.busRed },
+	{ "어린이\n보호", Palette.tankYellow, Palette.black },
+	{ "일방\n통행", Palette.roadSignBlue, Palette.white },
+}
+
+function Streets.clutter(parent, cell, rng, o)
+	o = o or {}
+	local Props = require(script.Parent.Parent.Kit.Props)
+	local spacing = o.spacing or 30
+	local off = o.offset or 3
+	local tactile = { CanCollide = false, CanQuery = false, CastShadow = false }
+	local yellow = Color3.fromRGB(236, 196, 40)
+	local W, D = cell.x1 - cell.x0, cell.z1 - cell.z0
+	local cx, cz = (cell.x0 + cell.x1) / 2, (cell.z0 + cell.z1) / 2
+	-- 점자블록
+	if W > 30 then
+		Builder.box(parent, V3(W - 14, 0.06, 1.2), CFrame.new(cx, Y.walk + 0.03, cell.z0 + 4.6), yellow, Mat.SmoothPlastic, tactile)
+		Builder.box(parent, V3(W - 14, 0.06, 1.2), CFrame.new(cx, Y.walk + 0.03, cell.z1 - 4.6), yellow, Mat.SmoothPlastic, tactile)
+	end
+	if D > 30 then
+		Builder.box(parent, V3(1.2, 0.06, D - 14), CFrame.new(cell.x0 + 4.6, Y.walk + 0.03, cz), yellow, Mat.SmoothPlastic, tactile)
+		Builder.box(parent, V3(1.2, 0.06, D - 14), CFrame.new(cell.x1 - 4.6, Y.walk + 0.03, cz), yellow, Mat.SmoothPlastic, tactile)
+	end
+	-- 모퉁이 볼라드 (횡단보도 쪽)
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			local x = sx < 0 and cell.x0 or cell.x1
+			local z = sz < 0 and cell.z0 or cell.z1
+			for _, dist in { 3.5, 6.5 } do
+				Props.bollard(parent, V3(x - sx * dist, Y.walk, z - sz * 1.3), o.stone)
+				Props.bollard(parent, V3(x - sx * 1.3, Y.walk, z - sz * dist), o.stone)
+			end
+		end
+	end
+	-- 가장자리마다 소품 몇 개
+	local edges = {
+		{ V3(cell.x0, 0, cell.z0 + off - 1), V3(cell.x1, 0, cell.z0 + off - 1), V3(0, 0, -1) },
+		{ V3(cell.x0, 0, cell.z1 - off + 1), V3(cell.x1, 0, cell.z1 - off + 1), V3(0, 0, 1) },
+		{ V3(cell.x0 + off - 1, 0, cell.z0), V3(cell.x0 + off - 1, 0, cell.z1), V3(-1, 0, 0) },
+		{ V3(cell.x1 - off + 1, 0, cell.z0), V3(cell.x1 - off + 1, 0, cell.z1), V3(1, 0, 0) },
+	}
+	for _, edge in edges do
+		local a, b, out = edge[1], edge[2], edge[3]
+		local dir = (b - a).Unit
+		local len = (b - a).Magnitude
+		local n = math.floor((len - 20) / spacing)
+		for k = 0, n - 1 do
+			if rng:chance(0.6) then
+				local p = a + dir * (10 + (k + 0.5) * spacing + rng:range(-3, 3)) + V3(0, Y.walk, 0)
+				local item = rng:weighted({
+					{ "hydrant", 1 },
+					{ "trash", 1.6 },
+					{ "mailbox", 0.5 },
+					{ "box", 0.8 },
+					{ "scooter", 1.3 },
+					{ "sign", 0.8 },
+					{ "bench", 0.6 },
+				})
+				if item == "hydrant" then
+					Props.hydrant(parent, Builder.facing(p, out))
+				elseif item == "trash" then
+					Props.trashBags(parent, Builder.facing(p, out), rng)
+				elseif item == "mailbox" then
+					Props.mailbox(parent, Builder.facing(p + out * -0.5, out))
+				elseif item == "box" then
+					Props.utilityBox(parent, Builder.facing(p, out))
+				elseif item == "scooter" then
+					Props.scooter(parent, Builder.facing(p, dir * rng:sign()), rng)
+				elseif item == "sign" then
+					local sg = rng:pick(SIGNS)
+					Props.trafficSign(parent, Builder.facing(p + out * 0.6, dir * rng:sign()), sg[1], sg[2], sg[3])
+				else
+					Props.bench(parent, Builder.facing(p - out * 0.6, out))
+				end
 			end
 		end
 	end
