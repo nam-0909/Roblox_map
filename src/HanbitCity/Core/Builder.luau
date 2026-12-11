@@ -28,6 +28,15 @@ function Builder.model(parent, name)
 	return m
 end
 
+-- 멀리서도 보여야 하는 큰 건물: StreamingEnabled 에서 스트리밍 반경 밖이면 SLIM 저해상도 모형으로 그린다.
+-- 게시된 플레이스에서만 동작하고, 스크립트 권한에 따라 막힐 수 있어 pcall 로 감싼다.
+function Builder.farLOD(model)
+	pcall(function()
+		model.LevelOfDetail = Enum.ModelLevelOfDetail.SLIM
+	end)
+	return model
+end
+
 function Builder.folder(parent, name)
 	local f = Instance.new("Folder")
 	f.Name = name or "Folder"
@@ -91,6 +100,26 @@ end
 -- cf 기준 로컬 좌표에 상자 배치
 function Builder.lbox(parent, cf, pos, size, color, material, props)
 	return Builder.make("Part", parent, size, cf * CFrame.new(pos), color, material, props)
+end
+
+-- 작은 장식 부재 (창틀, 문살, 줄눈, 기와골 같은 세부): 충돌·터치·그림자를 꺼서 물리와 그림자 비용을 줄인다
+Builder.DETAIL = { CanCollide = false, CanTouch = false, CastShadow = false }
+
+function Builder.detail(parent, cf, pos, size, color, material)
+	return Builder.make("Part", parent, size, cf * CFrame.new(pos), color, material, Builder.DETAIL)
+end
+
+-- 두 점을 잇는 가는 원기둥 장식 (기와골, 난간살, 배관)
+function Builder.rod(parent, p1, p2, diameter, color, material)
+	local d = p2 - p1
+	local len = d.Magnitude
+	if len < 0.02 then
+		return nil
+	end
+	local cf = Builder.lookAlong((p1 + p2) / 2, d) * CFrame.Angles(0, math.pi / 2, 0)
+	local p = Builder.make("Part", parent, V3(len, diameter, diameter), cf, color, material, Builder.DETAIL)
+	p.Shape = Enum.PartType.Cylinder
+	return p
 end
 
 function Builder.wedge(parent, size, cf, color, material, props)

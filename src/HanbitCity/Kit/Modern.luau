@@ -91,15 +91,35 @@ function Modern.shop(parent, cf, o, rng)
 		end
 		m:SetAttribute("Enterable", true)
 	else
-		-- 닫힌 1층: 진열창 + 창틀 + 문
 		Builder.lbox(m, cf, V3(0, fh / 2, 0), V3(W, fh, D), wc, wm)
-		Builder.lbox(m, cf, V3(0, 3.8, front - 0.1), V3(W - 2.4, 6.4, 0.3), Palette.glassDark, Mat.Glass, { Reflectance = 0.1 })
-		for _, x in { -W / 6, W / 6 } do
-			Builder.lbox(m, cf, V3(x, 3.8, front - 0.2), V3(0.35, 6.4, 0.3), Palette.metalDark, Mat.Metal)
-		end
 		doorX = W * 0.28
-		Builder.lbox(m, cf, V3(doorX, 3.4, front - 0.2), V3(3.6, 6.8, 0.3), Palette.metalDark, Mat.Metal)
+		if rng:chance(0.35) then
+			-- 닫힌 1층 ①: 내려진 셔터 (셔터 박스 + 골판 줄 + 아래 손잡이 바)
+			local sw = W - 2.4
+			Builder.lbox(m, cf, V3(0, 3.6, front - 0.15), V3(sw, 7.2, 0.3), Color3.fromRGB(176, 178, 180), Mat.Metal)
+			Builder.detail(m, cf, V3(0, 7.6, front - 0.45), V3(sw + 0.4, 0.9, 0.9), Palette.metalDark, Mat.Metal)
+			for k = 1, 5 do
+				Builder.detail(m, cf, V3(0, k * 1.2, front - 0.32), V3(sw, 0.12, 0.06), Color3.fromRGB(140, 142, 146), Mat.Metal)
+			end
+			Builder.detail(m, cf, V3(0, 0.35, front - 0.36), V3(sw, 0.3, 0.14), Palette.metalDark, Mat.Metal)
+		else
+			-- 닫힌 1층 ②: 진열창 (창틀 + 가로살 + 아래 굽도리) + 유리문 (손잡이)
+			Builder.lbox(m, cf, V3(0, 3.8, front - 0.1), V3(W - 2.4, 6.4, 0.3), Palette.glassDark, Mat.Glass, { Reflectance = 0.1 })
+			for _, x in { -W / 6, W / 6 } do
+				Builder.lbox(m, cf, V3(x, 3.8, front - 0.2), V3(0.35, 6.4, 0.3), Palette.metalDark, Mat.Metal)
+			end
+			Builder.detail(m, cf, V3(0, 5.6, front - 0.28), V3(W - 2.4, 0.25, 0.2), Palette.metalDark, Mat.Metal)
+			Builder.detail(m, cf, V3(0, 0.5, front - 0.3), V3(W - 2.4, 1.0, 0.25), Palette.graniteDark, Mat.Granite)
+			Builder.lbox(m, cf, V3(doorX, 3.4, front - 0.2), V3(3.6, 6.8, 0.3), Palette.metalDark, Mat.Metal)
+			Builder.detail(m, cf, V3(doorX - 1.3, 3.4, front - 0.45), V3(0.18, 2.2, 0.18), Palette.metal, Mat.Metal)
+		end
 	end
+	-- 정면 양옆 기둥 (벽면보다 튀어나와 그림자와 깊이를 만든다)
+	for _, sx in { -1, 1 } do
+		Builder.lbox(m, cf, V3(sx * (W / 2 - 0.6), H / 2, front - 0.25), V3(1.2, H, 0.5), wc, wm, { CastShadow = false })
+	end
+	-- 빗물 홈통 (옆 모서리 위에서 바닥까지)
+	Builder.detail(m, cf, V3(rng:sign() * (W / 2 + 0.2), H / 2, front + 0.5), V3(0.35, H, 0.35), Palette.metal, Mat.Metal)
 	-- 1층 간판 (+ 차양)
 	local set = rng:pick(Palette.signSets)
 	Text.sign(m, cf * CFrame.new(0, fh - 1.6, front - 0.4), V3(W - 1, 2.6, 0.6), groundName, {
@@ -113,10 +133,19 @@ function Modern.shop(parent, cf, o, rng)
 	end
 	-- 위층: 창 + 창턱 + 층별 간판 + 실외기
 	local signY = {}
+	local frame = rng:pick({ Palette.white, Palette.metalDark, Palette.metal })
 	for f = 2, F do
 		local y0 = (f - 1) * fh
 		local wy = y0 + fh * 0.55
-		Builder.lbox(m, cf, V3(0, wy, front - 0.06), V3(W - 3, fh * 0.42, 0.2), Palette.glassWindow, Mat.Glass, { Reflectance = 0.12 })
+		local win =
+			Builder.lbox(m, cf, V3(0, wy, front - 0.06), V3(W - 3, fh * 0.42, 0.2), Palette.glassWindow, Mat.Glass, { Reflectance = 0.12 })
+		-- 창틀: 위 틀 + 가로살 (위 고정창 / 아래 미닫이 경계)
+		Builder.detail(m, cf, V3(0, wy + fh * 0.21 + 0.12, front - 0.2), V3(W - 2.8, 0.3, 0.3), frame, Mat.Metal)
+		Builder.detail(m, cf, V3(0, wy + fh * 0.08, front - 0.19), V3(W - 3, 0.2, 0.22), frame, Mat.Metal)
+		-- 층 띠 (슬래브 선)
+		if f >= 3 then
+			Builder.detail(m, cf, V3(0, y0 + 0.25, front - 0.12), V3(W - 1, 0.5, 0.25), Palette.concrete, Mat.Concrete)
+		end
 		Builder.lbox(
 			m,
 			cf,
@@ -150,6 +179,10 @@ function Modern.shop(parent, cf, o, rng)
 				}
 			)
 			signY[f] = true
+		elseif rng:chance(0.45) then
+			-- 간판 대신 유리창에 붙인 글씨 (학원·사무실 시트지)
+			local tc = rng:pick({ Palette.white, Palette.tankYellow, Color3.fromRGB(255, 120, 120) })
+			Text.surface(win, rng:pick(o.upperNames or Names.upper), { color = tc, ppu = 10, maxDistance = 350 })
 		end
 		if rng:chance(0.3) then
 			local ax = rng:sign() * (W / 2 - 2.6)
@@ -188,7 +221,44 @@ function Modern.shop(parent, cf, o, rng)
 	if F >= 2 and rng:chance(0.4) then
 		Builder.lbox(m, cf, V3((W / 2 + 0.25) * rng:sign(), H / 2, -front - 2), V3(0.35, H - 1, 0.35), Palette.tankYellow, Mat.Metal)
 	end
+	-- 위층 계단 입구 옆 층별 안내판
+	if F >= 3 and not enter then
+		local lines = {}
+		for f = F, 2, -1 do
+			table.insert(lines, f .. "F " .. rng:pick(o.upperNames or Names.upper))
+		end
+		Text.sign(m, cf * CFrame.new(doorX + 2.6, 4.4, front - 0.45), V3(1.6, 3.2, 0.2), table.concat(lines, "\n"), {
+			bg = Palette.metalDark,
+			color = Palette.white,
+			ppu = 24,
+			scaleX = 0.9,
+		})
+	end
 	rooftop(m, cf, W, D, H, rng, rng:chance(0.7))
+	-- 옥상 철골 광고판 (기둥 2 + 가새 2 + 판)
+	if F >= 3 and W >= 18 and rng:chance(0.14) then
+		local bw, bh = W * 0.7, 6
+		local bz = front + 5.5
+		for _, sx in { -1, 1 } do
+			Builder.lbox(m, cf, V3(sx * bw * 0.4, H + 4, bz), V3(0.5, 8, 0.5), Palette.metalDark, Mat.Metal)
+			Builder.beam(
+				m,
+				cf * V3(sx * bw * 0.4, H + 6, bz),
+				cf * V3(sx * bw * 0.4, H + 0.2, bz + 4),
+				0.35,
+				0.35,
+				Palette.metalDark,
+				Mat.Metal
+			)
+		end
+		local s4 = rng:pick(Palette.signSets)
+		Text.sign(m, cf * CFrame.new(0, H + 8 + bh / 2 - 1, bz), V3(bw, bh, 0.5), rng:pick(Names.offices), {
+			bg = s4.bg,
+			color = s4.fg,
+			ppu = 8,
+			glow = o.neon and 1.2 or nil,
+		})
+	end
 	if o.ladder ~= false and rng:chance(0.45) then
 		ladder(m, cf, W / 2 - 2.5, -front + 1.05, H)
 	end
@@ -207,6 +277,7 @@ local GLASS = {
 
 function Modern.office(parent, cf, o, rng)
 	local m = Builder.model(parent, "Office")
+	Builder.farLOD(m)
 	local W, D, F = o.W, o.D, o.floors
 	local fh = o.floorH or 12
 	local glass = o.glass or rng:pick(GLASS)
@@ -229,7 +300,7 @@ function Modern.office(parent, cf, o, rng)
 		local h = tf * fh
 		Builder.lbox(m, cf, V3(0, y + h / 2, 0), V3(w - 0.6, h, d - 0.6), glass[1], Mat.Glass, { Reflectance = 0.1 })
 		-- 층 띠 (사방을 한 번에 두르는 판)
-		local stepF = (o.bandEvery or 2)
+		local stepF = (o.bandEvery or 1)
 		for f = 0, tf - 1, stepF do
 			Builder.lbox(m, cf, V3(0, y + f * fh + 0.4, 0), V3(w + 0.3, 0.9, d + 0.3), glass[2], Mat.SmoothPlastic, { CastShadow = false })
 		end
@@ -290,6 +361,7 @@ end
 ------------------------------------------------------------------------
 function Modern.apartment(parent, cf, o, _rng)
 	local m = Builder.model(parent, "Apartment_" .. (o.number or ""))
+	Builder.farLOD(m)
 	local W, D, F = o.W or 96, o.D or 20, o.floors or 20
 	local fh = o.floorH or 9
 	local H = F * fh + 4
@@ -339,13 +411,42 @@ function Modern.apartment(parent, cf, o, _rng)
 		local x = -W / 2 + 0.3 + k * (W - 0.6) / units
 		Builder.lbox(m, cf, V3(x, H / 2 + 1, -D / 2 - 1.2), V3(0.6, H - 2, 2.4), Palette.aptWhite, Mat.Concrete, { CastShadow = false })
 	end
+	-- 세대마다: 창 세로살 두 줄 (전 층을 한 부재로) + 실외기실 루버
+	local uw = (W - 0.6) / units
+	for k = 0, units - 1 do
+		local xc = -W / 2 + 0.3 + (k + 0.5) * uw
+		for _, t in { -1 / 6, 1 / 6 } do
+			Builder.detail(m, cf, V3(xc + t * uw, H / 2 + 1, -D / 2 - 0.4), V3(0.35, H - 6, 0.2), Palette.white, Mat.SmoothPlastic)
+		end
+		Builder.detail(m, cf, V3(xc + uw / 2 - 2.2, H / 2 + 1, -D / 2 - 0.45), V3(2.4, H - 6, 0.25), Palette.metal, Mat.Metal)
+	end
+	-- 옥상 장식 틀 (단지 상징 크라운)
+	for _, sx in { -1, 1 } do
+		Builder.lbox(m, cf, V3(sx * W * 0.3, H + 5, -D / 2 + 1), V3(1.2, 10, 1.2), accent, Mat.SmoothPlastic)
+	end
+	Builder.lbox(m, cf, V3(0, H + 9.4, -D / 2 + 1), V3(W * 0.6 + 1.2, 1.2, 1.2), accent, Mat.SmoothPlastic)
 	-- 측면 색띠 & 계단실
 	for _, sx in { -1, 1 } do
 		Builder.lbox(m, cf, V3(sx * (W / 2 + 0.15), H / 2, 0), V3(0.3, H - 6, D * 0.25), accent, Mat.SmoothPlastic)
 	end
 	for _, x in { -W / 4, W / 4 } do
 		Builder.lbox(m, cf, V3(x, H / 2 + 2, D / 2 + 3), V3(9, H + 4, 6), Palette.aptWhite, Mat.Concrete)
-		Builder.lbox(m, cf, V3(x, 4, D / 2 + 8), V3(10, 0.6, 5), accent, Mat.SmoothPlastic)
+		Builder.lbox(m, cf, V3(x, 8.2, D / 2 + 8), V3(10, 0.6, 5), accent, Mat.SmoothPlastic)
+		-- 공동현관: 유리문 + 문틀 + 현관등 + 라인 번호
+		Builder.detail(m, cf, V3(x, 3.6, D / 2 + 6.06), V3(4.4, 7.2, 0.12), Palette.glassDark, Mat.Glass)
+		Builder.detail(m, cf, V3(x, 7.4, D / 2 + 6.15), V3(5, 0.4, 0.3), Palette.metal, Mat.Metal)
+		Builder.detail(m, cf, V3(x + 3.4, 6.2, D / 2 + 6.2), V3(0.7, 0.7, 0.4), Color3.fromRGB(255, 240, 200), Mat.Neon)
+		Text.sign(
+			m,
+			cf * CFrame.new(x, 9.3, D / 2 + 10.2) * CFrame.Angles(0, math.pi, 0),
+			V3(4, 1.2, 0.2),
+			label .. "동 " .. (x < 0 and "1" or "2") .. "라인",
+			{
+				bg = accent,
+				color = Palette.white,
+				ppu = 20,
+			}
+		)
 	end
 	Builder.lbox(m, cf, V3(0, H + 3, D * 0.1), V3(W * 0.25, 6, D * 0.6), Palette.aptWhite, Mat.Concrete)
 	Builder.lbox(m, cf, V3(0, H + 0.6, 0), V3(W, 1.2, D), Palette.concreteDark, Mat.Concrete)
@@ -359,51 +460,114 @@ function Modern.villa(parent, cf, o, rng)
 	local fh = 9.5
 	local pil = 8.5
 	local brick = rng:pick({ Palette.brickRed, Palette.brickBrown, Palette.brickBeige, Color3.fromRGB(170, 96, 70) })
-	-- 필로티 기둥 + 천장
+	local band = rng:pick({ Palette.concrete, Palette.graniteWarm, Palette.white })
+	local frame = rng:pick({ Palette.white, Palette.white, Palette.metal })
+	-- 필로티 기둥
 	for _, sx in { -1, 0, 1 } do
 		for _, sz in { -1, 1 } do
 			Builder.lbox(m, cf, V3(sx * (W / 2 - 1), pil / 2, sz * (D / 2 - 1)), V3(1.8, pil, 1.8), Palette.concrete, Mat.Concrete)
 		end
 	end
+	-- 1층 공동현관 (뒤 오른쪽 상자) + 유리문 + 문틀 + 캐노피 + 계단 + 우편함 + 현관등
 	Builder.lbox(m, cf, V3(W / 4, pil / 2, D / 4), V3(W / 2, pil, D / 2), Palette.concrete, Mat.Concrete)
+	local ex = W / 4
+	Builder.detail(m, cf, V3(ex, 3.6, -0.06), V3(3.8, 7.2, 0.12), Palette.glassDark, Mat.Glass)
+	Builder.detail(m, cf, V3(ex, 7.3, -0.15), V3(4.4, 0.4, 0.3), frame, Mat.Metal)
+	for _, sx in { -1, 1 } do
+		Builder.detail(m, cf, V3(ex + sx * 2.05, 3.6, -0.15), V3(0.3, 7.2, 0.3), frame, Mat.Metal)
+	end
+	Builder.lbox(m, cf, V3(ex, 7.9, -1.3), V3(6, 0.35, 2.6), Palette.metalDark, Mat.Metal)
+	Builder.lbox(m, cf, V3(ex, 0.2, -1.0), V3(6, 0.4, 2), Palette.granite, Mat.Granite)
+	Builder.detail(m, cf, V3(ex + 4.4, 3.8, -0.2), V3(3.2, 2.4, 0.4), Palette.metal, Mat.Metal)
+	Builder.detail(m, cf, V3(ex - 2.9, 6.6, -0.25), V3(0.6, 0.6, 0.5), Color3.fromRGB(255, 240, 200), Mat.Neon)
+	-- 필로티 천장 조명 + 주차선 + 카스토퍼
+	for _, x in { -W / 4, W / 8 } do
+		Builder.detail(m, cf, V3(x, pil - 0.06, -D / 4), V3(3, 0.12, 1.0), Color3.fromRGB(250, 248, 236), Mat.Neon)
+	end
+	Builder.lbox(m, cf, V3(0.2, 0.03, -D / 4), V3(0.3, 0.06, D / 2 - 2), Palette.laneWhite, Mat.SmoothPlastic, { CanCollide = false })
+	for _, sx in { -1, 1 } do
+		Builder.detail(m, cf, V3(-W / 4 + sx * 1.7, 0.2, 1.2), V3(1.8, 0.4, 0.5), Palette.tankYellow, Mat.Concrete)
+	end
+	-- 몸체 (붉은 벽돌)
 	local H = pil + F * fh
 	Builder.lbox(m, cf, V3(0, pil + F * fh / 2, 0), V3(W, F * fh, D), brick, Mat.Brick)
+	local ww, wh = W * 0.36, fh * 0.45
 	for f = 1, F do
 		local y0 = pil + (f - 1) * fh
+		local wy = y0 + fh * 0.55
+		-- 층 띠 (사방을 한 판으로 두른다)
+		Builder.detail(m, cf, V3(0, y0 + 0.3, 0), V3(W + 0.4, 0.6, D + 0.4), band, Mat.Concrete)
 		for _, x in { -W / 4, W / 4 } do
-			Builder.lbox(m, cf, V3(x, y0 + fh * 0.55, -D / 2 - 0.1), V3(W * 0.36, fh * 0.45, 0.25), Palette.glassWindow, Mat.Glass)
-			Builder.lbox(m, cf, V3(x, y0 + fh * 0.3, -D / 2 - 0.3), V3(W * 0.38, 0.4, 0.6), Palette.white, Mat.SmoothPlastic)
+			-- 창: 바깥 틀 + 유리 + 가운데 미닫이 살 + 창턱
+			Builder.detail(m, cf, V3(x, wy, -D / 2 - 0.06), V3(ww + 0.6, wh + 0.6, 0.12), frame, Mat.Metal)
+			Builder.lbox(m, cf, V3(x, wy, -D / 2 - 0.1), V3(ww, wh, 0.25), Palette.glassWindow, Mat.Glass)
+			Builder.detail(m, cf, V3(x, wy, -D / 2 - 0.28), V3(0.3, wh, 0.12), frame, Mat.Metal)
+			Builder.lbox(m, cf, V3(x, y0 + fh * 0.3, -D / 2 - 0.3), V3(ww + 0.8, 0.4, 0.6), band, Mat.Concrete)
+			-- 2층(필로티 바로 위)은 방범창
+			if f == 1 then
+				for k = -1, 1 do
+					Builder.detail(m, cf, V3(x + k * ww / 4, wy, -D / 2 - 0.55), V3(0.16, wh + 0.4, 0.16), Palette.metalDark, Mat.Metal)
+				end
+				Builder.detail(m, cf, V3(x, wy, -D / 2 - 0.55), V3(ww + 0.4, 0.16, 0.16), Palette.metalDark, Mat.Metal)
+			end
 		end
-		Builder.lbox(m, cf, V3(W / 2 + 0.1, y0 + fh * 0.55, D * 0.2), V3(0.25, fh * 0.4, D * 0.3), Palette.glassWindow, Mat.Glass)
+		Builder.detail(m, cf, V3(W / 2 + 0.05, wy, D * 0.2), V3(0.12, fh * 0.4 + 0.5, D * 0.3 + 0.5), frame, Mat.Metal)
+		Builder.lbox(m, cf, V3(W / 2 + 0.1, wy, D * 0.2), V3(0.25, fh * 0.4, D * 0.3), Palette.glassWindow, Mat.Glass)
+		-- 가스 계량기 (가스관 옆)
+		Builder.detail(m, cf, V3(-W / 2 - 0.4, y0 + 3.2, -D / 2 + 4.4), V3(0.6, 1.4, 1.1), Palette.metal, Mat.Metal)
+		if rng:chance(0.45) then
+			local acf = cf * CFrame.new(W / 2 + 0.7, y0 + 1.6, -D / 4) * CFrame.Angles(0, -math.pi / 2, 0)
+			Props.acUnit(m, acf)
+			Builder.make("Part", m, V3(3.2, 0.2, 1.4), acf * CFrame.new(0, -1.2, 0), Palette.metalDark, Mat.Metal, Builder.DETAIL)
+		end
 	end
-	-- 옥상
+	-- 옥상: 녹색 방수 + 물탱크(받침대) + 계단실(문) + 낮은 벽돌 난간 + 쇠 난간대
 	Builder.lbox(m, cf, V3(0, H + 0.1, 0), V3(W - 1, 0.2, D - 1), Palette.roofGreen, Mat.SmoothPlastic, { CastShadow = false })
+	Builder.lbox(m, cf, V3(-W / 4, H + 0.5, D / 4), V3(4, 0.8, 4), Palette.metalDark, Mat.Metal)
 	Builder.cylY(
 		m,
 		4,
 		4.6,
-		cf * CFrame.new(-W / 4, H + 2.1, D / 4),
+		cf * CFrame.new(-W / 4, H + 2.9, D / 4),
 		rng:chance(0.5) and Palette.tankBlue or Palette.tankYellow,
 		Mat.SmoothPlastic
 	)
 	Builder.lbox(m, cf, V3(W / 4, H + 3.6, D / 4), V3(9, 7.2, 8), brick, Mat.Brick)
-	-- 옥상 난간 (사방)
-	Builder.lbox(m, cf, V3(0, H + 1.3, -D / 2 + 0.2), V3(W, 2.6, 0.4), Palette.metal, Mat.Metal)
-	Builder.lbox(m, cf, V3(0, H + 1.3, D / 2 - 0.2), V3(W, 2.6, 0.4), Palette.metal, Mat.Metal)
-	for _, sx in { -1, 1 } do
-		Builder.lbox(m, cf, V3(sx * (W / 2 - 0.2), H + 1.3, 0), V3(0.4, 2.6, D - 0.8), Palette.metal, Mat.Metal)
+	Builder.detail(m, cf, V3(W / 4 - 1.5, H + 3.3, D / 4 - 4.06), V3(3, 6.4, 0.12), Palette.metalDark, Mat.Metal)
+	local rails = {
+		{ V3(0, 0, -D / 2 + 0.3), V3(W, 0, 0.6) },
+		{ V3(0, 0, D / 2 - 0.3), V3(W, 0, 0.6) },
+		{ V3(-W / 2 + 0.3, 0, 0), V3(0.6, 0, D - 1.2) },
+		{ V3(W / 2 - 0.3, 0, 0), V3(0.6, 0, D - 1.2) },
+	}
+	for _, r in rails do
+		Builder.lbox(m, cf, r[1] + V3(0, H + 0.6, 0), r[2] + V3(0, 1.2, 0), brick, Mat.Brick)
+		Builder.lbox(m, cf, r[1] + V3(0, H + 2.6, 0), V3(math.max(r[2].X, 0.3), 0.25, math.max(r[2].Z, 0.3)), Palette.metal, Mat.Metal)
 	end
-	-- 빌라 이름판, 노란 가스 배관, 실외기
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			Builder.detail(m, cf, V3(sx * (W / 2 - 0.3), H + 1.9, sz * (D / 2 - 0.3)), V3(0.25, 1.4, 0.25), Palette.metal, Mat.Metal)
+		end
+	end
+	-- 옥상 텃밭 (스티로폼 상자) / 위성 안테나
+	if rng:chance(0.45) then
+		for k = 0, 2 do
+			local p = V3(-W / 2 + 3.5 + k * 3, 0, -D / 2 + 3)
+			Builder.lbox(m, cf, p + V3(0, H + 0.8, 0), V3(2.6, 1.2, 1.7), Palette.white, Mat.Foil)
+			Builder.detail(m, cf, p + V3(0, H + 1.55, 0), V3(2.3, 0.4, 1.4), Palette.leaf, Mat.LeafyGrass)
+		end
+	end
+	if rng:chance(0.3) then
+		local dp = cf * CFrame.new(W / 2 - 3, H + 1.6, -D / 2 + 4)
+		Builder.detail(m, CFrame.new(), dp.Position, V3(0.3, 2.4, 0.3), Palette.metal, Mat.Metal)
+		Builder.cyl(m, 0.2, 2.6, dp * CFrame.new(0, 1.4, 0) * CFrame.Angles(0, 0.6, 0.6), Palette.white, Mat.SmoothPlastic, Builder.DETAIL)
+	end
+	-- 빌라 이름판, 노란 가스 배관, 빗물 홈통
 	local plate = Builder.lbox(m, cf, V3(W / 4, pil + 1.2, -D / 2 - 0.15), V3(8, 1.6, 0.2), Palette.white, Mat.SmoothPlastic)
 	Text.surface(plate, rng:pick(Names.villas), { color = Palette.black, ppu = 16 })
 	Builder.lbox(m, cf, V3(-W / 2 - 0.25, pil + F * fh / 2, -D / 2 + 3), V3(0.35, F * fh, 0.35), Palette.tankYellow, Mat.Metal)
-	for f = 1, F do
-		if rng:chance(0.45) then
-			Props.acUnit(m, cf * CFrame.new(W / 2 + 0.7, pil + (f - 1) * fh + 1.6, -D / 4) * CFrame.Angles(0, -math.pi / 2, 0))
-		end
-	end
-	-- 필로티 주차장 바닥선 + 차
-	Builder.lbox(m, cf, V3(0.2, 0.03, -D / 4), V3(0.3, 0.06, D / 2 - 2), Palette.laneWhite, Mat.SmoothPlastic, { CanCollide = false })
+	Builder.detail(m, cf, V3(W / 2 + 0.2, H / 2, -D / 2 + 0.4), V3(0.35, H, 0.35), Palette.metal, Mat.Metal)
+	-- 주차 차량
 	if o.car ~= false and rng:chance(0.7) then
 		Props.car(m, cf * CFrame.new(-W / 4, 0, -D / 4 + 2) * CFrame.Angles(0, rng:chance(0.5) and 0 or math.pi, 0), rng)
 	end

@@ -37,6 +37,7 @@ end
 function Towers.namsan(root, rng)
 	local N = Layout.namsan
 	local model = Builder.model(root, "NamsanTower")
+	Builder.farLOD(model)
 	local px, pz = N.peakX, N.peakZ
 	local G = Terrain.height(px, pz) + 1.5
 	local cf = CFrame.new(px, G, pz)
@@ -203,6 +204,7 @@ function Towers.lotte(root, rng)
 	Builder.slab(model, cell.x0 + 6, cell.x1 - 6, cell.z0 + 6, cell.z1 - 6, base, 0.4, Palette.graniteWarm, Mat.Slate)
 
 	local tower = Builder.model(model, "Tower")
+	Builder.farLOD(tower)
 	local cx, cz = L.x, L.z
 	local Hb, Htop = 520, 600
 	local s0 = 44
@@ -388,6 +390,7 @@ function Towers.building63(root, rng)
 	local gold = Palette.goldGlass
 	local gp = { Reflectance = 0.18 }
 	local tw = Builder.model(model, "Tower")
+	Builder.farLOD(tw)
 	Builder.quad(tw, v(-1, -1), v(1, -1), v(1, -1, true), v(-1, -1, true), gold, Mat.Glass, 1, false, gp)
 	Builder.quad(tw, v(1, 1), v(-1, 1), v(-1, 1, true), v(1, 1, true), gold, Mat.Glass, 1, false, gp)
 	Builder.quad(tw, v(1, -1), v(1, 1), v(1, 1, true), v(1, -1, true), gold, Mat.Glass, 1, false, gp)

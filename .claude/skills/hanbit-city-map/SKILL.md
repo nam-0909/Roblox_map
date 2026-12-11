@@ -35,22 +35,29 @@ In a cloud container without Rokit, `cargo install rojo lune selene stylua --loc
    sidewalk/lot top 0.8 (`Layout.Y`). Check new things with `Layout.overlaps` against roads, holes and landmarks.
 6. **Orientation**: `CFrame.Angles(0, θ, 0)` has LookVector (-sinθ, 0, -cosθ): θ = 0 faces north, π faces south,
    -π/2 faces east, π/2 faces west. Buildings from `Kit/Modern` and `Streets.lots` face their LookVector (the road).
-7. **Part budget**: the whole map is about 109k parts; keep it under about 150k (players are told to use StreamingEnabled).
-   Measure before you add (`build` prints per-step counts): a hanok house costs about 210 parts, a hall about 80,
-   an apartment about 98, an office about 62 (with lobby), a shop about 36 (an enterable one about 44, a closed one about 30),
-   a villa 56, a car 20, a scooter 7, a street tree 6 to 8, a forest tree 3. Prefer fewer, larger parts.
+7. **Part budget**: the whole map is about 140k parts; keep it under about 150k (players are told to use StreamingEnabled).
+   Measure before you add (`build` prints per-step counts; a change that uses the RNG differently reshuffles that step,
+   so compare totals, not single districts): a hanok house costs about 260 parts, a hall about 105, an apartment about 130,
+   an office about 72 (with lobby), a shop about 49 (enterable 57, closed 44), a villa about 100 (plus its car),
+   a car 29, a bus 30, a scooter 7, a street tree 6 to 8, a forest tree 3. Hanok roof tile rows (`o.tiles` spacing) are
+   the biggest lever: palace 2.8, house 4, lite house 5.5. Prefer fewer, larger parts.
 8. **Freedom of movement**: interiors come from `Kit/Interior.luau` (`storefront`, `lobby`; doors are `DOOR_W` 6 × `DOOR_H` 7.8,
    enough for a character). Mark enterable models with the attribute `Enterable = true`. Climbable things are `TrussPart`
    (X and Z = 2, Y a multiple of 2). Keep doors, ladders and sidewalks free of props.
 9. **Lights**: `PointLight` only inside buildings and lamps, `Shadows = false`, small `Range`. The `.rbxm` carries no
    Lighting settings: `World/LightingPreset.luau` (`HanbitCity.ApplyLighting(lighting, { clockTime })`) sets them.
+10. **Small details**: split an element into real parts (frame, mullion, sill, seam, rim) with `Builder.detail(parent, cf, pos, size, color, material)`
+   or `Builder.rod(parent, p1, p2, diameter, color, material)`. They use `Builder.DETAIL` (no collision, touch or shadow).
+   Keep cover-sized things (walls, cars, AC units, counters) as normal collidable parts.
+11. **Far LOD**: call `Builder.farLOD(model)` (SLIM) only on large, tall leaf models that must be seen from afar (office, apartment, towers, gates),
+   never on a district model and its children both.
 
 ## Where things are
 
 | Path | What |
 |---|---|
 | `init.luau` | `Build(parent, options)`, the build steps and the 22 spawn markers (`SpawnPoints`, attribute `Zone`) |
-| `Core/` | Builder (box, wedge, tri, quad, slab, slabHoles), Palette, Rng, Roof (hanok roofs), Text |
+| `Core/` | Builder (box, wedge, tri, quad, slab, slabHoles, detail, rod, farLOD), Palette, Rng, Roof (hanok roofs, `tileRows`), Text |
 | `Kit/` | Hanok (hall, house, damjang, corridor), Fortress, Nature (street trees, `forest`), Props (cars by kind, taxi, bus, scooter, cruise boat, street furniture), Modern (shop, office, apartment, villa), Interior (shop and lobby interiors) |
 | `Landmarks/` | Gyeongbokgung, Gates (Sungnyemun, Heunginjimun), Walls (Hanyang, Hwaseong), Towers (Namsan, Lotte-style, 63-style), GwanganBridge, Gyeongju |
 | `Districts/` | North (Seochon, Bukchon, boulevard), Downtown, Riverside, South, Busan (with the Jeju orchard) |

@@ -140,6 +140,8 @@ function Fill.poles(parent, a, b, spacing, rng, roadDir)
 		if prevTop then
 			Props.wire(parent, prevTop, top, rng:range(1.2, 2.4))
 			Props.wire(parent, prevTop + V3(0, -1.6, 0), top + V3(0, -1.6, 0), rng:range(1.4, 2.8))
+			-- 아래쪽 굵은 통신선 다발
+			Props.wire(parent, prevTop + V3(0, -9.1, 0), top + V3(0, -9.1, 0), rng:range(2, 3.4), 0.3)
 		end
 		prevTop = top
 	end

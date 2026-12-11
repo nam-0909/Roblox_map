@@ -25,6 +25,7 @@ end
 function Gates.sungnyemun(root, _rng)
 	local S = Layout.sungnyemun
 	local model = Builder.model(root, "Sungnyemun")
+	Builder.farLOD(model)
 	lawnIsland(model, S.x0, S.x1, S.z0, S.z1)
 	local base = Y.walk + 0.15
 	local cf = CFrame.new(S.x, base, S.z) * CFrame.Angles(0, math.pi, 0)
@@ -56,6 +57,7 @@ end
 function Gates.heunginjimun(root, rng)
 	local H = Layout.heunginjimun
 	local model = Builder.model(root, "Heunginjimun")
+	Builder.farLOD(model)
 	local base = Y.walk
 	-- 성문 앞뒤 광장
 	Builder.slab(model, H.cell.x0, H.cell.x1, H.cell.z0, H.cell.z1, base + 0.1, 0.4, Palette.graniteWarm, Mat.Slate)

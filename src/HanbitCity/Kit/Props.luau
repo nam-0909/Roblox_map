@@ -24,44 +24,78 @@ local function addLight(part, range, brightness, color)
 end
 
 -- 가로등: pos = 밑동, dir = 차도 쪽 수평 방향
+-- 받침 + 굵은 아랫기둥 + 가는 윗기둥 + 팔 + 등기구(갓 + 아래 발광면)
 function Props.streetLamp(parent, pos, dir, light)
 	local h = 17
-	Builder.cylY(parent, h, 0.7, CFrame.new(pos + V3(0, h / 2, 0)), Palette.metal, Mat.Metal)
+	Builder.box(parent, V3(1.5, 1.2, 1.5), CFrame.new(pos + V3(0, 0.6, 0)), Palette.concreteDark, Mat.Concrete)
+	Builder.cylY(parent, 6, 0.9, CFrame.new(pos + V3(0, 4.2, 0)), Palette.metal, Mat.Metal)
+	Builder.cylY(parent, h - 7, 0.6, CFrame.new(pos + V3(0, 7 + (h - 7) / 2, 0)), Palette.metal, Mat.Metal)
 	local top = pos + V3(0, h, 0)
 	local tip = top + dir.Unit * 4.5 + V3(0, 0.8, 0)
-	Builder.beam(parent, top, tip, 0.45, 0.45, Palette.metal, Mat.Metal)
-	local head = Builder.box(parent, V3(1.4, 0.6, 2.6), Builder.facing(tip - V3(0, 0.3, 0), dir), Palette.white, Mat.SmoothPlastic)
+	Builder.beam(parent, top, tip, 0.4, 0.4, Palette.metal, Mat.Metal)
+	local hcf = Builder.facing(tip - V3(0, 0.3, 0), dir)
+	local head = Builder.box(parent, V3(1.4, 0.5, 2.8), hcf, Palette.metalDark, Mat.Metal)
+	Builder.make("Part", parent, V3(1.1, 0.1, 2.3), hcf * CFrame.new(0, -0.3, 0), Color3.fromRGB(255, 246, 220), Mat.Neon, Builder.DETAIL)
 	if light ~= false then
 		addLight(head, 24, 0.8)
 	end
 end
 
 -- 한국식 가로형 신호등: pos = 기둥 밑동, dir = 차도 가로지르는 방향
+-- 받침 + 기둥 + 팔 + 가새, 등기구(배면판 + 렌즈 4 + 차양 4), 보행 신호등(빨강·초록·잔여시간), 보행 버튼
 function Props.trafficLight(parent, pos, dir, armLen)
 	armLen = armLen or 14
 	local d = V3(dir.X, 0, dir.Z).Unit
 	local h = 15
+	Builder.box(parent, V3(1.8, 1.0, 1.8), CFrame.new(pos + V3(0, 0.5, 0)), Palette.concreteDark, Mat.Concrete)
 	Builder.cylY(parent, h, 0.9, CFrame.new(pos + V3(0, h / 2, 0)), Palette.metalDark, Mat.Metal)
-	local armEnd = pos + V3(0, h - 0.6, 0) + d * armLen
-	Builder.beam(parent, pos + V3(0, h - 0.6, 0), armEnd, 0.6, 0.6, Palette.metalDark, Mat.Metal)
-	-- 등기구 (차량 쪽을 바라봄)
+	local armY = pos + V3(0, h - 0.6, 0)
+	local armEnd = armY + d * armLen
+	Builder.beam(parent, armY, armEnd, 0.6, 0.6, Palette.metalDark, Mat.Metal)
+	Builder.beam(parent, pos + V3(0, h - 4, 0), armY + d * (armLen * 0.35), 0.3, 0.3, Palette.metalDark, Mat.Metal, Builder.DETAIL)
+	-- 차량 등기구 (차 쪽을 바라봄)
 	local side = V3(-d.Z, 0, d.X)
 	local hcf = Builder.lookAlong(armEnd - d * 2.5 - V3(0, 1.2, 0), side)
 	Builder.box(parent, V3(5.6, 1.5, 0.9), hcf, Palette.black, Mat.SmoothPlastic)
+	Builder.make("Part", parent, V3(6.4, 2.2, 0.1), hcf * CFrame.new(0, 0, 0.5), Palette.black, Mat.SmoothPlastic, Builder.DETAIL)
 	local colors = { Color3.fromRGB(80, 20, 20), Color3.fromRGB(80, 64, 10), Color3.fromRGB(20, 70, 30), Color3.fromRGB(30, 200, 90) }
 	for i, c in colors do
 		local lit = i == 4
+		local x = -2.1 + (i - 1) * 1.4
 		Builder.cylY(
 			parent,
 			0.3,
 			1.05,
-			hcf * CFrame.new(-2.1 + (i - 1) * 1.4, 0, -0.5) * CFrame.Angles(math.pi / 2, 0, 0),
+			hcf * CFrame.new(x, 0, -0.5) * CFrame.Angles(math.pi / 2, 0, 0),
 			c,
 			lit and Mat.Neon or Mat.SmoothPlastic
 		)
+		Builder.make("Part", parent, V3(1.2, 0.1, 0.7), hcf * CFrame.new(x, 0.62, -0.8), Palette.black, Mat.SmoothPlastic, Builder.DETAIL)
 	end
-	-- 보행 신호등
-	Builder.box(parent, V3(1.2, 2.4, 1.0), CFrame.new(pos + V3(0, 9, 0)) * CFrame.Angles(0, math.atan2(-d.X, -d.Z), 0), Palette.black)
+	-- 보행 신호등 (빨간 사람 / 초록 사람 / 잔여 시간)
+	local pcf = CFrame.new(pos + V3(0, 9, 0)) * CFrame.Angles(0, math.atan2(-d.X, -d.Z), 0)
+	Builder.box(parent, V3(1.4, 3.2, 1.0), pcf, Palette.black)
+	Builder.make(
+		"Part",
+		parent,
+		V3(0.9, 0.9, 0.1),
+		pcf * CFrame.new(0, 0.8, -0.52),
+		Color3.fromRGB(90, 24, 20),
+		Mat.SmoothPlastic,
+		Builder.DETAIL
+	)
+	Builder.make(
+		"Part",
+		parent,
+		V3(0.9, 0.9, 0.1),
+		pcf * CFrame.new(0, -0.3, -0.52),
+		Color3.fromRGB(40, 220, 110),
+		Mat.Neon,
+		Builder.DETAIL
+	)
+	Builder.make("Part", parent, V3(0.9, 0.5, 0.1), pcf * CFrame.new(0, -1.2, -0.52), Color3.fromRGB(230, 60, 40), Mat.Neon, Builder.DETAIL)
+	-- 보행자 버튼 (노란 상자)
+	Builder.make("Part", parent, V3(0.7, 1.0, 0.5), pcf * CFrame.new(0, -5.2, -0.7), Palette.tankYellow, Mat.SmoothPlastic, Builder.DETAIL)
 end
 
 -- 버스정류장: cf 정면 = 차도 쪽
@@ -86,10 +120,14 @@ function Props.busStop(parent, cf, name)
 end
 
 -- 차량 공통: 바퀴 4개 + 앞뒤 등 + 범퍼 + 번호판
+local RIM = Color3.fromRGB(196, 198, 202)
 local function wheels(m, cf, x, z, d)
 	for _, sx in { -x, x } do
 		for _, sz in { -z, z } do
 			Builder.cyl(m, 1.0, d, cf * CFrame.new(sx, d / 2, sz), Palette.black, Mat.Rubber)
+			-- 휠 (바깥쪽 은색 원판)
+			local o = sx > 0 and 0.52 or -0.52
+			Builder.cyl(m, 0.08, d * 0.58, cf * CFrame.new(sx + o, d / 2, sz), RIM, Mat.Metal, Builder.DETAIL)
 		end
 	end
 end
@@ -157,8 +195,28 @@ function Props.car(parent, cf, rng, color, kind)
 	if kind == "sedan" then
 		Builder.wedge(m, V3(W - 0.5, cabH, 1.4), cf * CFrame.new(0, top + cabH / 2, zr + 0.7) * CFrame.Angles(0, math.pi, 0), glass, gm)
 	end
+	local seam = Color3.new(color.R * 0.55, color.G * 0.55, color.B * 0.55)
+	local bz = (zf + ws + zr) / 2 - (kind == "hatch" and 0.6 or 0)
 	for _, sx in { -1, 1 } do
 		Builder.box(m, V3(0.5, 0.45, 0.7), cf * CFrame.new(sx * (W / 2 + 0.2), top + 0.6, zf + 0.6), color, Mat.SmoothPlastic)
+		-- B필러 (앞·뒷유리 나눔) + 문 틈 + 손잡이
+		Builder.box(
+			m,
+			V3(0.12, cabH - 0.3, 0.5),
+			cf * CFrame.new(sx * (W / 2 - 0.27), top + (cabH - 0.3) / 2, bz),
+			color,
+			Mat.SmoothPlastic,
+			Builder.DETAIL
+		)
+		Builder.box(
+			m,
+			V3(0.06, bodyH - 0.4, 0.1),
+			cf * CFrame.new(sx * (W / 2 + 0.02), y0 + bodyH / 2 + 0.1, bz),
+			seam,
+			Mat.SmoothPlastic,
+			Builder.DETAIL
+		)
+		Builder.box(m, V3(0.1, 0.18, 0.7), cf * CFrame.new(sx * (W / 2 + 0.04), top - 0.45, bz - 1.4), seam, Mat.Metal, Builder.DETAIL)
 	end
 	wheels(m, cf, W / 2 - 0.35, L / 2 - 2.6, kind == "suv" and 2.8 or 2.5)
 	carEnds(m, cf, W, L, top - 0.5)
@@ -207,6 +265,22 @@ function Props.bus(parent, cf, color, number)
 			Builder.cyl(m, 1.4, 3.6, cf * CFrame.new(x, 1.8, z), Palette.black, Mat.Rubber)
 		end
 	end
+	-- 창 기둥 + 앞·가운데 문 + 사이드미러 + 휠
+	for k = -5, 5, 2 do
+		for _, sx in { -1, 1 } do
+			Builder.box(m, V3(0.12, 3.2, 0.5), cf * CFrame.new(sx * 4.32, 6.6, k * 3.2), color, Mat.SmoothPlastic, Builder.DETAIL)
+		end
+	end
+	for _, z in { -15.2, 1.5 } do
+		Builder.box(m, V3(0.12, 6.4, 3.4), cf * CFrame.new(-4.28, 4.4, z), Palette.glassDark, Mat.Glass, Builder.DETAIL)
+		Builder.box(m, V3(0.14, 6.4, 0.18), cf * CFrame.new(-4.3, 4.4, z), Palette.black, Mat.SmoothPlastic, Builder.DETAIL)
+	end
+	for _, sx in { -1, 1 } do
+		Builder.box(m, V3(0.3, 1.6, 0.8), cf * CFrame.new(sx * 4.9, 7.6, -17.4), Palette.black, Mat.SmoothPlastic, Builder.DETAIL)
+		for _, z in { -11, 11 } do
+			Builder.cyl(m, 0.08, 2.1, cf * CFrame.new(sx * 4.52, 1.8, z), RIM, Mat.Metal, Builder.DETAIL)
+		end
+	end
 	Text.sign(m, cf * CFrame.new(0, 8.6, -18.1), V3(6, 1.4, 0.2), tostring(number), {
 		bg = Palette.black,
 		color = Color3.fromRGB(255, 160, 30),
@@ -217,23 +291,56 @@ function Props.bus(parent, cf, color, number)
 end
 
 -- 전봇대: 꼭대기 전선 고정점 3개를 돌려준다
+-- 콘크리트 기둥 + 완철 + 애자 3 + 발판 볼트 + 번호판 + 통신선 단자함 (+ 변압기와 받침)
 function Props.pole(parent, pos, dir, rng)
 	local h = 26
 	Builder.cylY(parent, h, 1.2, CFrame.new(pos + V3(0, h / 2, 0)), Palette.concrete, Mat.Concrete)
 	local side = V3(-dir.Z, 0, dir.X)
 	local top = pos + V3(0, h - 1.2, 0)
 	Builder.box(parent, V3(0.6, 0.6, 7), Builder.facing(top, side), Palette.metalDark, Mat.Metal)
+	for _, k in { -3, 0, 3 } do
+		Builder.cylY(parent, 0.8, 0.5, CFrame.new(top + side * k + V3(0, 0.7, 0)), Palette.white, Mat.Glass, Builder.DETAIL)
+	end
+	for _, y in { 8, 10.5, 13 } do
+		Builder.box(parent, V3(0.15, 0.15, 1.6), Builder.facing(pos + V3(0, y, 0), side), Palette.metalDark, Mat.Metal, Builder.DETAIL)
+	end
+	Builder.box(
+		parent,
+		V3(0.9, 1.4, 0.1),
+		Builder.facing(pos + V3(0, 6, 0) - dir * 0.62, -dir),
+		Palette.white,
+		Mat.SmoothPlastic,
+		Builder.DETAIL
+	)
+	Builder.box(
+		parent,
+		V3(1.0, 1.6, 0.8),
+		Builder.facing(pos + V3(0, 15.5, 0) + dir * 0.9, dir),
+		Palette.black,
+		Mat.SmoothPlastic,
+		Builder.DETAIL
+	)
 	if rng and rng:chance(0.4) then
-		Builder.cylY(parent, 3, 2, CFrame.new(pos + V3(0, h - 6, 0) + dir * 1.4), Palette.metal, Mat.Metal)
+		local tp = pos + V3(0, h - 6, 0) + dir * 1.4
+		Builder.cylY(parent, 3, 2, CFrame.new(tp), Palette.metal, Mat.Metal)
+		Builder.box(
+			parent,
+			V3(0.3, 0.3, 1.6),
+			Builder.facing(tp - V3(0, 1.4, 0) - dir * 0.6, dir),
+			Palette.metalDark,
+			Mat.Metal,
+			Builder.DETAIL
+		)
 	end
 	return { top - side * 3, top, top + side * 3 }
 end
 
 -- 처진 전선 (두 토막)
-function Props.wire(parent, a, b, sag)
+function Props.wire(parent, a, b, sag, thick)
 	local mid = (a + b) / 2 - V3(0, sag or 1.6, 0)
-	Builder.beam(parent, a, mid, 0.14, 0.14, Palette.black, Mat.SmoothPlastic, { CanCollide = false, CastShadow = false })
-	Builder.beam(parent, mid, b, 0.14, 0.14, Palette.black, Mat.SmoothPlastic, { CanCollide = false, CastShadow = false })
+	local t = thick or 0.14
+	Builder.beam(parent, a, mid, t, t, Palette.black, Mat.SmoothPlastic, { CanCollide = false, CastShadow = false, CanTouch = false })
+	Builder.beam(parent, mid, b, t, t, Palette.black, Mat.SmoothPlastic, { CanCollide = false, CastShadow = false, CanTouch = false })
 end
 
 function Props.vending(parent, cf, rng)

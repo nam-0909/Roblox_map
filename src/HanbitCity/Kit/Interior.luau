@@ -9,6 +9,7 @@
 local Core = script.Parent.Parent.Core
 local Builder = require(Core.Builder)
 local Palette = require(Core.Palette)
+local Text = require(Core.Text)
 
 local Interior = {}
 local V3 = Vector3.new
@@ -123,19 +124,18 @@ function Interior.storefront(m, cf, W, D, fh, wc, wm, name, rng)
 		Builder.lbox(m, cf, V3(cx, 3.6, f + 4), V3(1.4, 0.8, 1.2), Palette.black, Mat.SmoothPlastic)
 		-- 뒷벽 냉장고 + 진열대 두 줄
 		Builder.lbox(m, cf, V3(0, 3.4, back - 1), V3(W - 4, 6.8, 1.8), Color3.fromRGB(210, 236, 250), Mat.Glass, { Transparency = 0.2 })
+		-- 냉장고 문틀 (세로 3줄)
+		for k = -1, 1 do
+			Builder.detail(m, cf, V3(k * (W - 4) / 4, 3.4, back - 1.95), V3(0.25, 6.8, 0.12), Palette.metalDark, Mat.Metal)
+		end
+		-- 진열대 두 줄: 선반 몸체 + 칸마다 색이 다른 상품 줄 3단
 		for k, z in { 0, D * 0.2 } do
 			local len = W * 0.45
 			local x = (k == 1) and -dx * 0.3 or dx * 0.2
-			Builder.lbox(m, cf, V3(x, 2.4, z), V3(len, 4.8, 1.6), Palette.metal, Mat.Metal)
-			Builder.lbox(
-				m,
-				cf,
-				V3(x, 2.6, z),
-				V3(len - 0.4, 3.6, 1.7),
-				rng:pick(Palette.pastels),
-				Mat.SmoothPlastic,
-				{ CastShadow = false }
-			)
+			Builder.lbox(m, cf, V3(x, 2.4, z), V3(len, 4.8, 1.2), Palette.metal, Mat.Metal)
+			for lv = 0, 2 do
+				Builder.detail(m, cf, V3(x, 1.0 + lv * 1.4, z), V3(len - 0.4, 0.9, 1.7), rng:pick(Palette.pastels), Mat.SmoothPlastic)
+			end
 		end
 	elseif kind == "cafe" then
 		Builder.lbox(m, cf, V3(0, 1.8, back - 3), V3(W * 0.6, 3.6, 2.4), Palette.woodDark, Mat.Wood)
@@ -153,9 +153,35 @@ function Interior.storefront(m, cf, W, D, fh, wc, wm, name, rng)
 			end
 		end
 		Builder.lbox(m, cf, V3(-cx * 1.2, 1.4, back - 1), V3(W * 0.3, 2.8, 1.6), Color3.fromRGB(120, 80, 60), Mat.Fabric)
+		-- 메뉴판 + 펜던트 조명 두 개
+		Text.sign(
+			m,
+			cf * CFrame.new(0, 6.4, back - 0.2),
+			V3(math.min(8, W * 0.4), 2.4, 0.15),
+			"MENU\n아메리카노 4,500  카페라떼 5,000",
+			{
+				bg = Palette.boardBlack,
+				color = Palette.white,
+				ppu = 24,
+			}
+		)
+		for _, sx in { -1, 1 } do
+			Builder.detail(m, cf, V3(sx * W * 0.15, fh - 1.6, back - 3), V3(0.08, 2.8, 0.08), Palette.black, Mat.SmoothPlastic)
+			Builder.detail(m, cf, V3(sx * W * 0.15, fh - 3.2, back - 3), V3(0.9, 0.6, 0.9), Color3.fromRGB(255, 220, 160), Mat.Neon)
+		end
 	elseif kind == "food" then
 		Builder.lbox(m, cf, V3(0, 1.7, back - 1.4), V3(W - 3, 3.4, 2.6), Palette.metal, Mat.Metal)
 		Builder.lbox(m, cf, V3(0, 6.2, back - 0.6), V3(W - 3, 1.2, 1.0), Palette.metalDark, Mat.Metal)
+		Text.sign(m, cf * CFrame.new(0, 8.4, back - 0.2), V3(math.min(12, W * 0.6), 1.6, 0.15), name .. "  메뉴", {
+			bg = Palette.white,
+			color = Palette.busRed,
+			ppu = 20,
+		})
+		-- 고깃집이면 테이블마다 천장 배기 덕트
+		local grill = string.find(name, "고기", 1, true)
+			or string.find(name, "삼겹살", 1, true)
+			or string.find(name, "갈비", 1, true)
+			or string.find(name, "곱창", 1, true)
 		local nx = math.max(1, math.floor((W - 6) / 9))
 		local rows = D >= 26 and 3 or 2
 		for i = 1, nx do
@@ -164,11 +190,19 @@ function Interior.storefront(m, cf, W, D, fh, wc, wm, name, rng)
 				local z = f + 5.5 + r * 7.5
 				if (r > 0 or math.abs(x - dx) > 4) and z < back - 6 then
 					table4(m, cf, x, z, rng)
+					if grill then
+						Builder.cylY(m, fh - 5, 1.1, cf * CFrame.new(x, 5 + (fh - 5) / 2, z), Palette.metal, Mat.Metal, Builder.DETAIL)
+					end
 				end
 			end
 		end
 	else
 		Builder.lbox(m, cf, V3(cx, 1.5, back - 4), V3(7, 3, 2.6), Palette.woodDark, Mat.Wood)
+		-- 모니터 두 대 + 의자
+		for _, sx in { -1, 1 } do
+			Builder.detail(m, cf, V3(cx + sx * 1.6, 4.0, back - 4.4), V3(2.2, 1.4, 0.15), Palette.black, Mat.SmoothPlastic)
+		end
+		Builder.lbox(m, cf, V3(cx, 1.6, back - 6.4), V3(1.8, 3.2, 1.8), Palette.black, Mat.Fabric)
 		Builder.lbox(m, cf, V3(-cx, 1.2, f + 5), V3(6, 2.4, 2.6), Color3.fromRGB(70, 70, 80), Mat.Fabric)
 		Builder.lbox(m, cf, V3(0, 3.5, back - 0.5), V3(W * 0.5, 5, 0.6), Palette.woodLight, Mat.Wood)
 	end

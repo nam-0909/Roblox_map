@@ -23,5 +23,9 @@
   "southStreet": {"pos": [575, 6, 893], "target": [575, 9, 640], "fov": 65, "shadows": true, "shadowRadius": 200},
   "cars": {"pos": [272, 8, 114], "target": [287, 2.5, 100], "fov": 55, "shadows": true, "shadowRadius": 80},
   "interior": {"pos": [-491, 5.5, 89.5], "target": [-491, 3.5, 66], "fov": 75, "shadows": true, "shadowRadius": 60},
-  "boat": {"pos": [195, 32, 160], "target": [240, 4, 205], "fov": 55, "shadows": true, "shadowRadius": 120}
+  "boat": {"pos": [195, 32, 160], "target": [240, 4, 205], "fov": 55, "shadows": true, "shadowRadius": 120},
+  "villa": {"pos": [-332, 18, -440], "target": [-375, 18, -468], "fov": 55, "shadows": true, "shadowRadius": 90},
+  "roof": {"pos": [30, 52, -455], "target": [0, 50, -490], "fov": 50, "shadows": true, "shadowRadius": 80},
+  "carDetail": {"pos": [80, 5, -306], "target": [70, 2.5, -300], "fov": 50, "shadows": true, "shadowRadius": 60},
+  "poles": {"pos": [-1000, 12, -400], "target": [-1018, 16, -440], "fov": 55, "shadows": true, "shadowRadius": 80}
 }

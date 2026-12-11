@@ -358,6 +358,25 @@ function Streets.clutter(parent, cell, rng, o)
 		Builder.box(parent, V3(1.2, 0.06, D - 14), CFrame.new(cell.x0 + 4.6, Y.walk + 0.03, cz), yellow, Mat.SmoothPlastic, tactile)
 		Builder.box(parent, V3(1.2, 0.06, D - 14), CFrame.new(cell.x1 - 4.6, Y.walk + 0.03, cz), yellow, Mat.SmoothPlastic, tactile)
 	end
+	-- 빗물받이 (연석 바로 바깥 차도 가장자리, 철제 격자)
+	local drain = { CanCollide = false, CanTouch = false, CastShadow = false }
+	local grate = Color3.fromRGB(44, 44, 46)
+	for _, side in
+		{
+			{ cell.x0, cell.x1, cell.z0 - 0.9, true },
+			{ cell.x0, cell.x1, cell.z1 + 0.9, true },
+			{ cell.z0, cell.z1, cell.x0 - 0.9, false },
+			{ cell.z0, cell.z1, cell.x1 + 0.9, false },
+		}
+	do
+		local lo, hi, at, alongX = side[1], side[2], side[3], side[4]
+		local nd = math.floor((hi - lo - 24) / 44)
+		for k = 0, nd do
+			local t = lo + 12 + (k + 0.5) * (hi - lo - 24) / (nd + 1)
+			local pos = alongX and V3(t, Y.road + 0.03, at) or V3(at, Y.road + 0.03, t)
+			Builder.box(parent, alongX and V3(3.2, 0.06, 1.3) or V3(1.3, 0.06, 3.2), CFrame.new(pos), grate, Mat.DiamondPlate, drain)
+		end
+	end
 	-- 모퉁이 볼라드 (횡단보도 쪽)
 	for _, sx in { -1, 1 } do
 		for _, sz in { -1, 1 } do

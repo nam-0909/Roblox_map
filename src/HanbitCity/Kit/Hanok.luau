@@ -248,6 +248,10 @@ function Hanok.hall(parent, cf, o)
 		segments = o.roofSegments or (s.palace and 4 or 2),
 		japsang = o.japsang,
 		thickness = o.roofThickness,
+		-- 기와골 간격: 궁궐은 촘촘하게, 살림집은 성기게 (파트 수 절약)
+		tiles = o.tiles or (s.palace and 2.8 or (o.lite and 5.5 or 4)),
+		eaveEnds = s.palace or not o.lite,
+		rafterColor = s.palace and Palette.dancheongGreen or Palette.woodDark,
 	}
 
 	if o.twoStory then
@@ -260,6 +264,9 @@ function Hanok.hall(parent, cf, o)
 			soffitColor = roofOpts.soffitColor,
 			segments = roofOpts.segments,
 			japsang = o.japsang and math.max(2, o.japsang - 2) or nil,
+			tiles = roofOpts.tiles,
+			eaveEnds = roofOpts.eaveEnds,
+			rafterColor = roofOpts.rafterColor,
 		})
 		local u = {
 			bays = s.bays,

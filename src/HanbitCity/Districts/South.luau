@@ -263,7 +263,7 @@ function South.build(root, rng)
 		elseif (i == 3 and j <= 2) or (j == 1 and i >= 4) then
 			-- 강남 오피스 지구 (넓은 보도)
 			local _, inner = Fill.buildings(model, cell, rng, { inset = 12, depth = 44, minW = 40, maxW = 60, gap = 4 }, function(lot)
-				Modern.office(model, lot.cf, { W = lot.w - 4, D = math.min(42, lot.d - 2), floors = rng:int(18, 36), bandEvery = 2 }, rng)
+				Modern.office(model, lot.cf, { W = lot.w - 4, D = math.min(42, lot.d - 2), floors = rng:int(18, 36) }, rng)
 			end)
 			Fill.courtyard(model, inner, rng, "ginkgo")
 		else

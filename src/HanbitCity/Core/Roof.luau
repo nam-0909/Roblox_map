@@ -65,6 +65,11 @@ function Roof.mesh(parent, cf, rings, o)
 		end
 	end
 
+	-- 기와골 (수키와 줄) + 막새 + 서까래 끝. o.tiles = 기와골 간격
+	if o.tiles then
+		Roof.tileRows(parent, cf, rings, o)
+	end
+
 	-- 추녀마루 / 내림마루
 	local ridgeColor = o.ridgeColor or Palette.roofTileDark
 	local rw = o.ridgeWidth or 0.9
@@ -82,6 +87,46 @@ function Roof.mesh(parent, cf, rings, o)
 						local p = pa:Lerp(pb, t) + V3(0, rw * 0.8, 0)
 						Builder.box(parent, V3(0.7, 1.1, 0.7), cf * CFrame.new(p), Palette.roofTileDark)
 					end
+				end
+			end
+		end
+	end
+end
+
+--[[
+	tileRows: 경사면마다 위에서 아래로 내려오는 수키와 줄, 처마 끝 막새, 처마 밑 서까래 끝을 단다.
+	수직면(합각·박공)은 건너뛴다. 줄은 링 사이 띠마다 한 토막씩이라 곡선 처마를 따라 휜다.
+]]
+function Roof.tileRows(parent, cf, rings, o)
+	local sp = o.tiles
+	local rowColor = o.rowColor or Palette.roofTileDark
+	local lift = V3(0, (o.thickness or 0.6) / 2 + 0.28, 0)
+	local last = rings[#rings]
+	local rafterColor = o.rafterColor or Palette.woodDark
+	for _, edge in EDGES do
+		local long = edge == "front" or edge == "back"
+		local width = long and last.ax * 2 or last.az * 2
+		local n = math.max(2, math.floor(width / sp + 0.5))
+		for i = 1, n - 1 do
+			local s = -1 + 2 * i / n
+			for band = 1, #rings - 1 do
+				local pa, pb = ringPoint(rings[band], edge, s), ringPoint(rings[band + 1], edge, s)
+				local seg = pb - pa
+				local outward = long and math.abs(seg.Z) or math.abs(seg.X)
+				if outward > 0.3 then
+					Builder.rod(parent, cf * (pa + lift), cf * (pb + lift), 0.62, rowColor, Enum.Material.Slate)
+				end
+			end
+			-- 막새 (줄 끝 둥근 마구리) + 서까래 끝
+			local pb = ringPoint(last, edge, s)
+			local pa = ringPoint(rings[#rings - 1], edge, s)
+			local out = V3(pb.X - pa.X, 0, pb.Z - pa.Z)
+			if o.eaveEnds ~= false and out.Magnitude > 0.3 then
+				out = out.Unit
+				Builder.rod(parent, cf * (pb + lift), cf * (pb + lift + out * 0.25), 0.9, rowColor, Enum.Material.Slate)
+				if o.rafters ~= false then
+					local r0 = pb - out * 1.6 - V3(0, 0.75, 0)
+					Builder.rod(parent, cf * r0, cf * (r0 + out * 1.3 - V3(0, 0.25, 0)), 0.55, rafterColor, Enum.Material.Wood)
 				end
 			end
 		end

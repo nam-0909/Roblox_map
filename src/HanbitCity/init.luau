@@ -35,7 +35,7 @@ local Busan = require(script.Districts.Busan)
 local HanbitCity = {}
 HanbitCity.Layout = Layout
 HanbitCity.Credits = require(script.Data.Credits)
-HanbitCity.VERSION = "1.1.0"
+HanbitCity.VERSION = "1.2.0"
 
 -- 조명 프리셋 (맵 모델에는 조명이 없으니 게임에 넣은 뒤 한 번 실행)
 function HanbitCity.ApplyLighting(lighting, options)
